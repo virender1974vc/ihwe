@@ -73,6 +73,7 @@ class SettingsService {
         if (updateData.brochurePopUpDelay !== undefined) settings.brochurePopUpDelay = updateData.brochurePopUpDelay;
         if (updateData.showGovtPmsScheme !== undefined) settings.showGovtPmsScheme = updateData.showGovtPmsScheme;
         if (updateData.requireOtpForVisitorRegistration !== undefined) settings.requireOtpForVisitorRegistration = updateData.requireOtpForVisitorRegistration;
+        if (updateData.otpMaxAttempts !== undefined) settings.otpMaxAttempts = updateData.otpMaxAttempts;
 
         return await settings.save();
     }

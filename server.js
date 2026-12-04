@@ -159,7 +159,9 @@ const databaseReady = mongoose
     console.log("✅ Connected to MAIN MongoDB (default connection)");
   });
 global.secondaryDB = mongoose;
+const { createApiRateLimiter } = require("./middleware/rateLimiter");
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5000;
 app.use('/api/payment/webhook', require('./routes/payment'));
 
@@ -193,6 +195,7 @@ app.use(cors());
 app.use(bodyParser.json({ limit: "10mb" }));
 app.use(bodyParser.urlencoded({ limit: "10mb", extended: true }));
 app.use(cookieParser());
+app.use("/api/", createApiRateLimiter({ windowMs: 60 * 1000, max: 200 }));
 app.use("/uploads", (req, res, next) => {
   // Cache images in browser for 24 hours — drastically reduces server requests
   res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=3600');

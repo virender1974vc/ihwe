@@ -187,6 +187,11 @@ const settingsSchema = new mongoose.Schema({
         type: Boolean,
         default: true
     },
+    otpMaxAttempts: {
+        type: Number,
+        default: 5,
+        min: 1
+    },
     downloadBrochurePdf: {
         type: String,
         default: ""

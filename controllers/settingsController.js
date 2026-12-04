@@ -64,7 +64,10 @@ class SettingsController {
                 showBrochurePopUp: showBrochurePopUp === 'true' || showBrochurePopUp === true,
                 brochurePopUpDelay: brochurePopUpDelay ? Number(brochurePopUpDelay) : undefined,
                 showGovtPmsScheme: showGovtPmsScheme === 'true' || showGovtPmsScheme === true,
-                requireOtpForVisitorRegistration: req.body.requireOtpForVisitorRegistration !== undefined ? (req.body.requireOtpForVisitorRegistration === 'true' || req.body.requireOtpForVisitorRegistration === true) : true
+                requireOtpForVisitorRegistration: req.body.requireOtpForVisitorRegistration !== undefined ? (req.body.requireOtpForVisitorRegistration === 'true' || req.body.requireOtpForVisitorRegistration === true) : true,
+                otpMaxAttempts: req.body.otpMaxAttempts !== undefined && req.body.otpMaxAttempts !== ''
+                    ? Math.max(1, parseInt(req.body.otpMaxAttempts, 10) || 5)
+                    : undefined
             };
 
             // Handle file uploads
