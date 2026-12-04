@@ -1,4 +1,7 @@
 const settingsService = require('../services/settingsService');
+const OtpRateLimit = require('../models/OtpRateLimit');
+const OtpBlockLog = require('../models/OtpBlockLog');
+const { parseRateLimitKey, normalizeRateLimitTarget } = require('../middleware/rateLimiter');
 
 /**
  * Controller to handle Settings requests.
@@ -117,6 +120,132 @@ class SettingsController {
             res.json(response);
         } catch (error) {
             console.error('Update settings error:', error);
+            res.status(500).json({ success: false, message: 'Server error' });
+        }
+    }
+
+    /**
+     * Get currently blocked OTP targets (IP / phone / email) and block/unblock activity logs.
+     */
+    async getOtpBlocks(req, res) {
+        try {
+            const now = new Date();
+            const activeBlocks = await OtpRateLimit.find({
+                blockedUntil: { $gt: now }
+            }).sort({ blockedUntil: -1 }).lean();
+
+            const blockedList = activeBlocks.map((doc) => {
+                const { targetType, target } = parseRateLimitKey(doc.key);
+                return {
+                    _id: doc._id,
+                    key: doc.key,
+                    targetType,
+                    target,
+                    attempts: doc.attempts || 0,
+                    blockedUntil: doc.blockedUntil,
+                    windowStart: doc.windowStart
+                };
+            });
+
+            const activityLogs = await OtpBlockLog.find()
+                .sort({ createdAt: -1 })
+                .limit(100)
+                .lean();
+
+            res.json({
+                success: true,
+                data: { blockedList, activityLogs }
+            });
+        } catch (error) {
+            console.error('Fetch OTP blocks error:', error);
+            res.status(500).json({ success: false, message: 'Server error' });
+        }
+    }
+
+    /**
+     * Manually block a mobile number, IP address, or email from sending OTPs.
+     */
+    async blockOtpTarget(req, res) {
+        try {
+            const { target, targetType = 'phone', durationHours = 1, reason = '' } = req.body;
+            if (!['phone', 'ip', 'email'].includes(targetType)) {
+                return res.status(400).json({ success: false, message: 'Invalid target type' });
+            }
+
+            const normalized = normalizeRateLimitTarget(target, targetType);
+            if (!normalized) {
+                return res.status(400).json({ success: false, message: 'Target number or IP is required' });
+            }
+
+            const hours = Math.max(1, Number(durationHours) || 1);
+            const now = new Date();
+            const blockedUntil = new Date(now.getTime() + hours * 60 * 60 * 1000);
+            const key = `${targetType}:${normalized}`;
+
+            await OtpRateLimit.findOneAndUpdate(
+                { key },
+                {
+                    $set: {
+                        blockedUntil,
+                        expiresAt: blockedUntil,
+                        windowStart: now
+                    }
+                },
+                { upsert: true, new: true }
+            );
+
+            const performedBy = req.user?.name || req.user?.email || req.user?.username || 'Admin';
+            await OtpBlockLog.create({
+                key,
+                target: normalized,
+                targetType,
+                action: 'MANUAL_BLOCKED',
+                attempts: 0,
+                reason: reason.trim() || `Manually blocked for ${hours} hour(s)`,
+                performedBy,
+                blockedUntil
+            });
+
+            res.json({ success: true, message: `${normalized} has been blocked` });
+        } catch (error) {
+            console.error('Manual OTP block error:', error);
+            res.status(500).json({ success: false, message: 'Server error' });
+        }
+    }
+
+    /**
+     * Unblock a blocked mobile number, IP address, or email.
+     */
+    async unblockOtpTarget(req, res) {
+        try {
+            let { key, target, targetType = 'phone', reason = '' } = req.body;
+            if (!key && target) {
+                const normalized = normalizeRateLimitTarget(target, targetType);
+                if (normalized) key = `${targetType}:${normalized}`;
+            }
+
+            if (!key) {
+                return res.status(400).json({ success: false, message: 'Key or target is required' });
+            }
+
+            await OtpRateLimit.deleteOne({ key });
+
+            const parsed = parseRateLimitKey(key);
+            const performedBy = req.user?.name || req.user?.email || req.user?.username || 'Admin';
+            await OtpBlockLog.create({
+                key,
+                target: parsed.target,
+                targetType: parsed.targetType,
+                action: 'UNBLOCKED',
+                attempts: 0,
+                reason: reason.trim() || 'Manually unblocked by admin',
+                performedBy,
+                blockedUntil: null
+            });
+
+            res.json({ success: true, message: `${parsed.target} has been unblocked` });
+        } catch (error) {
+            console.error('Unblock OTP target error:', error);
             res.status(500).json({ success: false, message: 'Server error' });
         }
     }

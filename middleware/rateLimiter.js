@@ -1,7 +1,25 @@
 const OtpRateLimit = require('../models/OtpRateLimit');
+const OtpBlockLog = require('../models/OtpBlockLog');
 const settingsService = require('../services/settingsService');
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
+
+function parseRateLimitKey(key) {
+    const idx = String(key).indexOf(':');
+    if (idx === -1) return { targetType: 'phone', target: String(key) };
+    return {
+        targetType: key.slice(0, idx),
+        target: key.slice(idx + 1)
+    };
+}
+
+function normalizeRateLimitTarget(target, targetType) {
+    const raw = String(target || '').trim();
+    if (!raw) return '';
+    if (targetType === 'email') return raw.toLowerCase();
+    if (targetType === 'ip') return raw.startsWith('::ffff:') ? raw.slice(7) : raw;
+    return raw.replace(/[\s\-()]/g, '');
+}
 
 /**
  * Extract and normalize the client IP address from the Express request.
@@ -170,6 +188,18 @@ async function otpRateLimiter(req, res, next) {
                 record.expiresAt = blockedUntil;
                 await record.save();
 
+                const { targetType, target } = parseRateLimitKey(key);
+                await OtpBlockLog.create({
+                    key,
+                    target,
+                    targetType,
+                    action: 'AUTO_BLOCKED',
+                    attempts: record.attempts,
+                    reason: `Exceeded ${maxAttempts} OTP attempts within 1 hour`,
+                    performedBy: 'System',
+                    blockedUntil
+                }).catch(err => console.error('Failed to log auto OTP block:', err.message));
+
                 const retryAfterSeconds = Math.ceil(ONE_HOUR_MS / 1000);
                 res.setHeader('Retry-After', String(retryAfterSeconds));
                 return res.status(429).json({
@@ -219,5 +249,7 @@ module.exports = {
     createApiRateLimiter,
     otpRateLimiter,
     getClientIp,
-    extractOtpKeys
+    extractOtpKeys,
+    parseRateLimitKey,
+    normalizeRateLimitTarget
 };

@@ -50,6 +50,18 @@ const upload = multer({ storage });
 // @desc    Get system settings
 router.get('/', cacheControl(120), (req, res) => settingsController.getSettings(req, res));
 
+// @route   GET /api/settings/otp-blocks
+// @desc    Get blocked OTP numbers/IPs and activity logs
+router.get('/otp-blocks', verifyToken, (req, res) => settingsController.getOtpBlocks(req, res));
+
+// @route   POST /api/settings/otp-blocks/block
+// @desc    Manually block a phone number, IP, or email
+router.post('/otp-blocks/block', verifyToken, (req, res) => settingsController.blockOtpTarget(req, res));
+
+// @route   POST /api/settings/otp-blocks/unblock
+// @desc    Unblock a phone number, IP, or email
+router.post('/otp-blocks/unblock', verifyToken, (req, res) => settingsController.unblockOtpTarget(req, res));
+
 // @route   PUT /api/settings
 // @desc    Update system settings
 router.put('/', verifyToken, upload.fields([
