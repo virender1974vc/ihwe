@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
@@ -12,7 +12,7 @@ const verifyToken = (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'No token provided' });
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        req.user = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         next();
     } catch (err) {
         return res.status(401).json({ success: false, message: 'Token expired or invalid' });
@@ -44,22 +44,22 @@ const upload = multer({
     }
 });
 
-// GET /api/why-visit — public
+// GET /api/why-visit â€” public
 router.get('/', (req, res) => whyVisitController.getContent(req, res));
 
-// POST /api/why-visit/headings — update section headings
+// POST /api/why-visit/headings â€” update section headings
 router.post('/headings', verifyToken, (req, res) => whyVisitController.updateHeadings(req, res));
 
-// POST /api/why-visit/reasons — add a new reason card
+// POST /api/why-visit/reasons â€” add a new reason card
 router.post('/reasons', verifyToken, (req, res) => whyVisitController.addReason(req, res));
 
-// PUT /api/why-visit/reasons/:reasonId — update reason card
+// PUT /api/why-visit/reasons/:reasonId â€” update reason card
 router.put('/reasons/:reasonId', verifyToken, (req, res) => whyVisitController.updateReason(req, res));
 
 // DELETE /api/why-visit/reasons/:reasonId
 router.delete('/reasons/:reasonId', verifyToken, (req, res) => whyVisitController.deleteReason(req, res));
 
-// POST /api/why-visit/image — upload image
+// POST /api/why-visit/image â€” upload image
 router.post('/image', verifyToken, upload.single('image'), (req, res) => whyVisitController.uploadImage(req, res));
 
 module.exports = router;

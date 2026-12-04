@@ -1,6 +1,7 @@
 const authService = require('../services/authService');
 const { logActivity } = require('../utils/logger');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 /**
  * Controller to handle Authentication requests.
@@ -68,7 +69,7 @@ class AuthController {
         }
 
         try {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+            const decoded = jwt.verify(token, getJwtSecret());
             res.json({ success: true, user: decoded });
         } catch (err) {
             return res.status(401).json({ success: false, message: 'Token expired or invalid' });

@@ -2,6 +2,7 @@ const Otp = require('../models/Otp');
 const emailService = require('../utils/emailService');
 const whatsapp = require('../utils/whatsapp');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 class OtpController {
     /**
      * Request OTP for email or phone
@@ -61,7 +62,7 @@ class OtpController {
 
             const verificationToken = jwt.sign(
                 { purpose: 'official-contact-verification', identifier, type },
-                process.env.JWT_SECRET || 'ihwe_secret_2026',
+                getJwtSecret(),
                 { expiresIn: '10m' }
             );
 

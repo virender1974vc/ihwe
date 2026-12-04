@@ -2,6 +2,7 @@ const BuyerRegistration = require('../models/BuyerRegistration');
 const emailService = require('../utils/emailService');
 const whatsapp = require('../utils/whatsapp');
 const Razorpay = require('razorpay');
+const crypto = require('crypto');
 const qrcode = require('qrcode');
 
 /**
@@ -10,8 +11,8 @@ const qrcode = require('qrcode');
 class BuyerRegistrationService {
     constructor() {
         this.razorpay = new Razorpay({
-            key_id: process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder',
-            key_secret: process.env.RAZORPAY_KEY_SECRET || 'secret_placeholder'
+            key_id: process.env.RAZORPAY_KEY_ID,
+            key_secret: process.env.RAZORPAY_KEY_SECRET
         });
     }
 
@@ -59,7 +60,11 @@ class BuyerRegistrationService {
             data.transactionId = `${prefix}/${year}/TXN-${randTxn}`;
         }
 
-        // 3. Ensure registrationFee is set (or default to 0)
+        // 3. Never trust client-claimed 'Completed' paymentStatus on unverified registration creation
+        if (data.paymentStatus === 'Completed') {
+            data.paymentStatus = 'Pending';
+        }
+        // Ensure registrationFee is set (or default to 0)
         if (!data.registrationFee) {
             data.registrationFee = "0"; // Default or lookup based on category
         }
@@ -176,9 +181,33 @@ class BuyerRegistrationService {
         const registration = await BuyerRegistration.findById(regId);
         if (!registration) throw { status: 404, message: 'Registration not found' };
 
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = paymentDetails || {};
+        const secret = process.env.RAZORPAY_KEY_SECRET;
+        if (!secret) throw { status: 500, message: 'Payment gateway not configured' };
+        if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+            throw { status: 400, message: 'Missing Razorpay payment verification fields' };
+        }
+
+        const expected = crypto
+            .createHmac('sha256', secret)
+            .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+            .digest('hex');
+        const expectedBuf = Buffer.from(expected, 'utf8');
+        const actualBuf = Buffer.from(String(razorpay_signature), 'utf8');
+        if (expectedBuf.length !== actualBuf.length || !crypto.timingSafeEqual(expectedBuf, actualBuf)) {
+            throw { status: 400, message: 'Invalid payment signature' };
+        }
+
+        const payment = await this.razorpay.payments.fetch(razorpay_payment_id);
+        if (!payment || payment.order_id !== razorpay_order_id || payment.status !== 'captured') {
+            throw { status: 400, message: 'Payment has not been captured by Razorpay' };
+        }
+
         registration.paymentStatus = 'Completed';
-        registration.razorpayPaymentId = paymentDetails.razorpay_payment_id;
-        registration.razorpaySignature = paymentDetails.razorpay_signature;
+        registration.transactionId = razorpay_payment_id;
+        registration.razorpayOrderId = razorpay_order_id;
+        registration.razorpayPaymentId = razorpay_payment_id;
+        registration.razorpaySignature = razorpay_signature;
 
         return await registration.save();
     }

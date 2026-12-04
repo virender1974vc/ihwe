@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/stallAccessoryController');
 const jwt = require('jsonwebtoken');
@@ -30,7 +30,7 @@ const flexAuth = (req, res, next) => {
     const auth = req.headers.authorization;
     if (!auth || !auth.startsWith('Bearer ')) return next();
     try {
-        const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET || 'fallback_secret_key');
+        const decoded = jwt.verify(auth.split(' ')[1], require('../utils/jwtSecret').getJwtSecret());
         req.user = decoded;
     } catch (_) { }
     next();
@@ -41,7 +41,7 @@ const requireExhibitor = (req, res, next) => {
     if (!auth || !auth.startsWith('Bearer '))
         return res.status(401).json({ success: false, message: 'Unauthorized' });
     try {
-        const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET || 'fallback_secret_key');
+        const decoded = jwt.verify(auth.split(' ')[1], require('../utils/jwtSecret').getJwtSecret());
         if (decoded.role !== 'exhibitor')
             return res.status(403).json({ success: false, message: 'Exhibitor access only' });
         req.user = decoded;
@@ -51,16 +51,16 @@ const requireExhibitor = (req, res, next) => {
     }
 };
 
-// ── Exhibitor: real complimentary balance for the logged-in exhibitor ────────
+// â”€â”€ Exhibitor: real complimentary balance for the logged-in exhibitor â”€â”€â”€â”€â”€â”€â”€â”€
 router.get('/my-entitlements', requireExhibitor, ctrl.getMyEntitlements);
 
-// ── Accessories catalog (public read) ────────────────────────────────────────
+// â”€â”€ Accessories catalog (public read) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 router.get('/accessories', ctrl.getAllAccessories);
 router.post('/accessories', upload.single('image'), ctrl.createAccessory);
 router.put('/accessories/:id', upload.single('image'), ctrl.updateAccessory);
 router.delete('/accessories/:id', ctrl.deleteAccessory);
 
-// ── Orders ────────────────────────────────────────────────────────────────────
+// â”€â”€ Orders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 router.get('/orders', flexAuth, ctrl.getAllOrders);
 router.get('/orders/:id', flexAuth, ctrl.getOrderById);
 router.post('/orders', ctrl.createOrder);           // admin creates order
@@ -75,7 +75,7 @@ router.put('/orders/:id/view', flexAuth, async (req, res) => {
     }
 });
 
-// ── Exhibitor self-purchase: create Razorpay order ───────────────────────────
+// â”€â”€ Exhibitor self-purchase: create Razorpay order â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 router.post('/create-payment-order', requireExhibitor, async (req, res) => {
     try {
         const { amount } = req.body;
@@ -84,7 +84,7 @@ router.post('/create-payment-order', requireExhibitor, async (req, res) => {
 
         const amountInPaise = Math.round(Number(amount) * 100);
         if (amountInPaise < 100)
-            return res.status(400).json({ success: false, message: 'Amount too low (min ₹1)' });
+            return res.status(400).json({ success: false, message: 'Amount too low (min â‚¹1)' });
 
         const order = await razorpay.orders.create({
             amount: amountInPaise,
@@ -98,7 +98,7 @@ router.post('/create-payment-order', requireExhibitor, async (req, res) => {
     }
 });
 
-// ── Exhibitor self-purchase: verify payment & create order ───────────────────
+// â”€â”€ Exhibitor self-purchase: verify payment & create order â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 router.post('/verify-payment', requireExhibitor, async (req, res) => {
     try {
         const {
@@ -211,7 +211,7 @@ router.post('/verify-payment', requireExhibitor, async (req, res) => {
     }
 });
 
-// ── Exhibitor self-purchase: submit NEFT details for admin approval ──────────
+// â”€â”€ Exhibitor self-purchase: submit NEFT details for admin approval â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 router.post('/neft-order', requireExhibitor, upload.single('paymentScreenshot'), async (req, res) => {
     try {
         const {
@@ -349,7 +349,7 @@ router.post('/neft-order', requireExhibitor, upload.single('paymentScreenshot'),
     }
 });
 
-// ── Admin: approve pending NEFT payment and generate receipt ─────────────────
+// â”€â”€ Admin: approve pending NEFT payment and generate receipt â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 router.put('/orders/:id/approve-neft', flexAuth, async (req, res) => {
     try {
         const order = await AccessoryOrder.findById(req.params.id);

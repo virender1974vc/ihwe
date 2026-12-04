@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 /**
  * Service to handle Authentication operations.
@@ -29,7 +30,7 @@ class AuthService {
 
         const token = jwt.sign(
             { id: user._id, username: user.username, role: user.role },
-            process.env.JWT_SECRET || 'ihwe_secret_2026',
+            getJwtSecret(),
             { expiresIn: '24h' }
         );
 

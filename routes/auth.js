@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
 const { verifyToken } = require('../utils/verifyToken');
+const { authMiddleware, adminMiddleware } = require('../middleware/authMiddleware');
 
-// @route   POST /api/register
-router.post('/register', (req, res) => authController.register(req, res));
+// @route   POST /api/register (Admin only)
+router.post('/register', authMiddleware, adminMiddleware, (req, res) => authController.register(req, res));
 
 // @route   POST /api/login
 router.post('/login', (req, res) => authController.login(req, res));

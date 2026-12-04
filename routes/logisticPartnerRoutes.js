@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const jwt = require('jsonwebtoken');
@@ -12,7 +12,7 @@ const verifyToken = (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'No token provided' });
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        req.user = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         next();
     } catch (err) {
         return res.status(401).json({ success: false, message: 'Token expired or invalid' });
@@ -36,7 +36,7 @@ const storage = new CloudinaryStorage({
             folder: 'ihwe_logistics',
             allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
             transformation: [
-                { width: 1200, crop: 'limit', quality: 'auto:good', fetch_format: 'auto' } // Compression ≤ 100kb
+                { width: 1200, crop: 'limit', quality: 'auto:good', fetch_format: 'auto' } // Compression â‰¤ 100kb
             ]
         };
     },

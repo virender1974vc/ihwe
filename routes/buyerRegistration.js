@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const buyerRegistrationController = require('../controllers/buyerRegistrationController');
 const buyerRegistrationConfigController = require('../controllers/buyerRegistrationConfigController');
+const { authMiddleware, adminMiddleware, crmStaffMiddleware } = require('../middleware/authMiddleware');
 const multer = require('multer');
 const path = require('path');
 
@@ -18,7 +19,7 @@ const BuyerRegistration = require('../models/BuyerRegistration');
 
 // Configuration Routes
 router.get('/config', (req, res) => buyerRegistrationConfigController.getConfig(req, res));
-router.put('/config', (req, res) => buyerRegistrationConfigController.updateConfig(req, res));
+router.put('/config', authMiddleware, adminMiddleware, (req, res) => buyerRegistrationConfigController.updateConfig(req, res));
 
 // ➤ Public: lookup buyer by registrationId (for QR scan) — before /:id
 router.get('/scan/:registrationId', async (req, res) => {
@@ -44,25 +45,25 @@ router.post('/', upload.fields([
 // @route   GET /api/buyer-registration
 // @desc    Get all buyer registrations
 // @access  Public (Should be protected)
-router.get('/', (req, res) => buyerRegistrationController.getAllRegistrations(req, res));
+router.get('/', authMiddleware, crmStaffMiddleware, (req, res) => buyerRegistrationController.getAllRegistrations(req, res));
 
 // @route   GET /api/buyer-registration/stats
-router.get('/stats', (req, res) => buyerRegistrationController.getStats(req, res));
+router.get('/stats', authMiddleware, crmStaffMiddleware, (req, res) => buyerRegistrationController.getStats(req, res));
 
 // @route   GET /api/buyer-registration/:id
 // @desc    Get a single buyer registration
-// @access  Public (Should be protected)
-router.get('/:id', (req, res) => buyerRegistrationController.getRegistrationById(req, res));
+// @access  Private
+router.get('/:id', authMiddleware, (req, res) => buyerRegistrationController.getRegistrationById(req, res));
 
 // @route   PUT /api/buyer-registration/:id
 // @desc    Update a buyer registration
-// @access  Public (Should be protected)
-router.put('/:id', (req, res) => buyerRegistrationController.updateRegistration(req, res));
+// @access  Private (CRM Staff)
+router.put('/:id', authMiddleware, crmStaffMiddleware, (req, res) => buyerRegistrationController.updateRegistration(req, res));
 
 // @route   DELETE /api/buyer-registration/:id
 // @desc    Delete a buyer registration
-// @access  Public (Should be protected)
-router.delete('/:id', (req, res) => buyerRegistrationController.deleteRegistration(req, res));
+// @access  Private (CRM Staff)
+router.delete('/:id', authMiddleware, crmStaffMiddleware, (req, res) => buyerRegistrationController.deleteRegistration(req, res));
 
 // @route   POST /api/buyer-registration/create-order
 router.post('/create-order', (req, res) => buyerRegistrationController.createOrder(req, res));

@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
@@ -14,7 +14,7 @@ const verifyToken = (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'No token provided' });
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        req.user = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         next();
     } catch (err) {
         return res.status(401).json({ success: false, message: 'Token expired or invalid' });
@@ -46,10 +46,10 @@ const upload = multer({
     }
 });
 
-// GET /api/hero-background — Get all
+// GET /api/hero-background â€” Get all
 router.get('/', cacheControl(60), (req, res) => heroBackgroundController.getAllHeroBackgrounds(req, res));
 
-// GET /api/hero-background/:id — Get by ID
+// GET /api/hero-background/:id â€” Get by ID
 router.get('/:id', cacheControl(60), (req, res) => heroBackgroundController.getHeroBackgroundById(req, res));
 
 // POST /api/hero-background/create

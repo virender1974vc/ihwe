@@ -30,10 +30,29 @@ const sendCrmEmail = async (req, res) => {
       };
     });
 
+    const path = require("path");
+    const fs = require("fs");
+    const uploadsRoot = path.resolve(__dirname, "../uploads");
     let existingAttachments = [];
     if (req.body.existingAttachments) {
       try {
-        existingAttachments = JSON.parse(req.body.existingAttachments);
+        const parsed = JSON.parse(req.body.existingAttachments);
+        if (Array.isArray(parsed)) {
+          existingAttachments = parsed
+            .filter((att) => att && typeof att.path === "string")
+            .map((att) => {
+              const cleanRel = att.path.replace(/^\/+/, "");
+              const resolved = path.resolve(__dirname, "..", cleanRel);
+              if (!resolved.startsWith(uploadsRoot + path.sep) || !fs.existsSync(resolved)) {
+                return null;
+              }
+              return {
+                filename: typeof att.filename === "string" ? path.basename(att.filename) : path.basename(resolved),
+                path: resolved,
+              };
+            })
+            .filter(Boolean);
+        }
       } catch (e) {
         console.error("Failed to parse existingAttachments:", e);
       }

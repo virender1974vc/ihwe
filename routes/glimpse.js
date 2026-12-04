@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const Glimpse = require('../models/Glimpse');
 const multer = require('multer');
@@ -15,7 +15,7 @@ const verifyToken = (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'No token provided' });
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        req.user = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         next();
     } catch (err) {
         return res.status(401).json({ success: false, message: 'Token expired or invalid' });
@@ -46,7 +46,7 @@ router.get('/', cacheControl(120), async (req, res) => {
     if (!glimpse) {
       glimpse = new Glimpse({
         subheading: "Event Glimpses",
-        heading: "BEST MOMENTS – IHWE 2026",
+        heading: "BEST MOMENTS â€“ IHWE 2026",
         highlightText: "BEST MOMENTS",
         description: "A glimpse into the energy, innovation, and success of IHWE 2026.",
         counterText: "Relive the moments that inspired connections and created impact",

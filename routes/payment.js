@@ -9,6 +9,20 @@ const emailService = require('../utils/emailService');
 const whatsappService = require('../utils/whatsappService');
 const Stall = require('../models/Stall');
 const { logActivity } = require('../utils/logger');
+const { authMiddleware, adminMiddleware, crmStaffMiddleware } = require('../middleware/authMiddleware');
+
+const verifyRazorpaySignature = (orderId, paymentId, signature) => {
+    const secret = process.env.RAZORPAY_KEY_SECRET;
+    if (!secret) throw new Error('RAZORPAY_KEY_SECRET is not configured');
+    if (!orderId || !paymentId || !signature) return false;
+    const expected = crypto
+        .createHmac('sha256', secret)
+        .update(`${orderId}|${paymentId}`)
+        .digest('hex');
+    const expectedBuf = Buffer.from(expected, 'utf8');
+    const actualBuf = Buffer.from(String(signature), 'utf8');
+    return expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
+};
 
 const normalizeIndianMobile = (value) => {
     const digits = String(value || '').replace(/\D/g, '');
@@ -180,13 +194,7 @@ router.post('/verify-payment', async (req, res) => {
         } = req.body;
 
         // Verify signature
-        const body = razorpay_order_id + "|" + razorpay_payment_id;
-        const expectedSignature = crypto
-            .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "placeholder_secret")
-            .update(body.toString())
-            .digest("hex");
-
-        if (expectedSignature !== razorpay_signature) {
+        if (!verifyRazorpaySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature)) {
             return res.status(400).json({ success: false, message: 'Invalid payment signature' });
         }
 
@@ -363,7 +371,7 @@ router.post('/verify-payment', async (req, res) => {
         res.status(500).json({ success: false, message: error.message });
     }
 });
-router.get('/summary/:registrationId', async (req, res) => {
+router.get('/summary/:registrationId', authMiddleware, async (req, res) => {
     try {
         const { registrationId } = req.params;
 
@@ -468,13 +476,7 @@ router.post('/installment/:registrationId/:installmentNumber', async (req, res) 
         const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
 
         // Verify signature
-        const body = razorpay_order_id + "|" + razorpay_payment_id;
-        const expectedSignature = crypto
-            .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "placeholder_secret")
-            .update(body.toString())
-            .digest("hex");
-
-        if (expectedSignature !== razorpay_signature) {
+        if (!verifyRazorpaySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature)) {
             return res.status(400).json({ success: false, message: 'Invalid payment signature' });
         }
 
@@ -658,8 +660,8 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
     }
 });
 
-// 6. Create Order (Legacy - for backward compatibility)
-router.post('/create-order', async (req, res) => {
+// 6. Create Order (Legacy - restricted to authenticated CRM staff)
+router.post('/create-order', authMiddleware, crmStaffMiddleware, async (req, res) => {
     try {
         const { amount, currency = "INR" } = req.body;
         if (!amount) return res.status(400).json({ success: false, message: 'Amount is required' });
@@ -686,11 +688,8 @@ router.post('/create-order', async (req, res) => {
     }
 });
 
-module.exports = router;
-
-
 // 7. Manual Payment Entry (Admin only)
-router.post('/manual/:registrationId', async (req, res) => {
+router.post('/manual/:registrationId', authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const { registrationId } = req.params;
         const { amount, method, transactionId, notes, paidAt } = req.body;
@@ -829,3 +828,5 @@ router.post('/manual/:registrationId', async (req, res) => {
         res.status(500).json({ success: false, message: error.message });
     }
 });
+
+module.exports = router;

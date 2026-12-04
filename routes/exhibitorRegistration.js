@@ -5,8 +5,9 @@ const multer = require('multer');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const cloudinary = require('cloudinary').v2;
 const jwt = require('jsonwebtoken');
+const { authMiddleware } = require('../middleware/authMiddleware');
 
-// ─── Server-Side In-Memory Cache ─────────────────────────────────────────────
+// â”€â”€â”€ Server-Side In-Memory Cache â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Caches each distinct GET query (page/filters/user scope) for 2 minutes to
 // avoid repeated DB+enrichment queries. Keyed by the full query string so
 // different pages, filters, or users never receive each other's cached data.
@@ -32,7 +33,7 @@ const requireAdminAuth = (req, res, next) => {
     if (!auth || !auth.startsWith('Bearer '))
         return res.status(401).json({ success: false, message: 'Unauthorized' });
     try {
-        const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET || 'fallback_secret_key');
+        const decoded = jwt.verify(auth.split(' ')[1], require('../utils/jwtSecret').getJwtSecret());
         if (decoded.role === 'exhibitor')
             return res.status(403).json({ success: false, message: 'Exhibitor access not allowed' });
         req.user = decoded;
@@ -61,12 +62,12 @@ const storage = new CloudinaryStorage({
 
 const upload = multer({ storage });
 
-// GET all registrations — served from cache after first hit
-router.get('/', async (req, res) => {
+// GET all registrations â€” served from cache after first hit
+router.get('/', requireAdminAuth, async (req, res) => {
   const cacheKey = _cache.keyFor(req.query);
   const cached = _cache.get(cacheKey);
   if (cached) {
-    // Instant response from memory — no DB hit
+    // Instant response from memory â€” no DB hit
     return res.status(200).json(cached);
   }
   // Miss: call controller, intercept response, populate cache
@@ -78,10 +79,10 @@ router.get('/', async (req, res) => {
   return exhibitorRegistrationController.getAllRegistrations(req, res);
 });
 
-// Aggregated totals across ALL matching registrations (not just the current page) —
+// Aggregated totals across ALL matching registrations (not just the current page) â€”
 // powers the stat cards. Must be declared before '/:id' so Express doesn't treat
 // "summary" as an :id param.
-router.get('/summary', async (req, res) => {
+router.get('/summary', requireAdminAuth, async (req, res) => {
   const cacheKey = 'summary:' + _cache.keyFor(req.query);
   const cached = _cache.get(cacheKey);
   if (cached) {
@@ -96,8 +97,8 @@ router.get('/summary', async (req, res) => {
 });
 
 // Distinct filter dropdown values (industry/source/status), scoped to the user,
-// across ALL of their registrations — not just the current page.
-router.get('/filter-options', async (req, res) => {
+// across ALL of their registrations â€” not just the current page.
+router.get('/filter-options', requireAdminAuth, async (req, res) => {
   const cacheKey = 'filter-options:' + _cache.keyFor(req.query);
   const cached = _cache.get(cacheKey);
   if (cached) {
@@ -111,7 +112,7 @@ router.get('/filter-options', async (req, res) => {
   return exhibitorRegistrationController.getFilterOptions(req, res);
 });
 
-// Write operations — always invalidate cache so next GET is fresh
+// Write operations â€” always invalidate cache so next GET is fresh
 router.post('/', (req, res) => {
   _cache.clear();
   exhibitorRegistrationController.addRegistration(req, res);
@@ -119,17 +120,17 @@ router.post('/', (req, res) => {
 router.post('/:id/send-registration', requireAdminAuth, (req, res) => {
   exhibitorRegistrationController.sendRegistrationCommunication(req, res);
 });
-router.put('/:id', (req, res) => {
+router.put('/:id', authMiddleware, (req, res) => {
   _cache.clear();
   exhibitorRegistrationController.updateRegistration(req, res);
 });
-router.delete('/:id', (req, res) => {
+router.delete('/:id', requireAdminAuth, (req, res) => {
   _cache.clear();
   exhibitorRegistrationController.deleteRegistration(req, res);
 });
-router.get('/:id', (req, res) => exhibitorRegistrationController.getRegistrationById(req, res));
+router.get('/:id', authMiddleware, (req, res) => exhibitorRegistrationController.getRegistrationById(req, res));
 
-// Per-field KYC document upload (admin only) — uploads to Cloudinary, saves to THIS registration only
+// Per-field KYC document upload (admin only) â€” uploads to Cloudinary, saves to THIS registration only
 // Local Storage for Special Documents and KYC to avoid Cloudinary issues
 const kycDiskStorage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -171,8 +172,8 @@ router.post('/:id/contact-photo', requireAdminAuth, kycUpload.single('contactPho
 });
 router.delete('/:id/kyc-doc/:field', requireAdminAuth, (req, res) => exhibitorRegistrationController.deleteKycDoc(req, res));
 router.post('/bulk-cleanup-docs', requireAdminAuth, (req, res) => exhibitorRegistrationController.cleanupAllKycDocs(req, res));
-router.post('/:id/special-docs', kycUpload.single('file'), (req, res) => exhibitorRegistrationController.addSpecialDoc(req, res));
-router.delete('/:id/special-docs/:docId', (req, res) => exhibitorRegistrationController.deleteSpecialDoc(req, res));
+router.post('/:id/special-docs', requireAdminAuth, kycUpload.single('file'), (req, res) => exhibitorRegistrationController.addSpecialDoc(req, res));
+router.delete('/:id/special-docs/:docId', requireAdminAuth, (req, res) => exhibitorRegistrationController.deleteSpecialDoc(req, res));
 router.post('/upload-receipt', requireAdminAuth, kycUpload.single('receipt'), (req, res) => {
     if (!req.file) {
         return res.status(400).json({ success: false, message: 'No file uploaded' });
@@ -193,7 +194,7 @@ const msmeStorage = new CloudinaryStorage({
 const msmeUpload = multer({ storage: msmeStorage });
 
 
-router.put('/:id/msme', msmeUpload.single('udyamCertificate'), async (req, res) => {
+router.put('/:id/msme', authMiddleware, msmeUpload.single('udyamCertificate'), async (req, res) => {
     try {
         const msmeData = { ...req.body, updatedAt: new Date() };
         if (req.file) msmeData.udyamCertificateUrl = req.file.path.replace(/\\/g, '/').replace(/^uploads\//, '/uploads/');

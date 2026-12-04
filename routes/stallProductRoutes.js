@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/stallProductController');
 const jwt = require('jsonwebtoken');
@@ -21,7 +21,7 @@ const requireExhibitor = (req, res, next) => {
     if (!auth?.startsWith('Bearer '))
         return res.status(401).json({ success: false, message: 'Unauthorized' });
     try {
-        const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET || 'fallback_secret_key');
+        const decoded = jwt.verify(auth.split(' ')[1], require('../utils/jwtSecret').getJwtSecret());
         if (decoded.role !== 'exhibitor')
             return res.status(403).json({ success: false, message: 'Exhibitor access only' });
         req.user = decoded;
@@ -34,8 +34,8 @@ const requireAdmin = (req, res, next) => {
     const auth = req.headers.authorization;
     if (!auth?.startsWith('Bearer ')) return res.status(401).json({ success: false, message: 'Unauthorized' });
     try {
-        const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET || 'fallback_secret_key');
-        const role = decoded.role?.toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '-');
+        const decoded = jwt.verify(auth.split(' ')[1], require('../utils/jwtSecret').getJwtSecret());
+        const role = decoded.role?.toLowerCase().replace(/[â€“â€”]/g, '-').replace(/\s+/g, '-');
         if (!['admin', 'super-admin', 'ihwe-super-administrator'].includes(role))
             return res.status(403).json({ success: false, message: 'Admin access only' });
         req.user = decoded;

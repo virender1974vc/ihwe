@@ -4,6 +4,7 @@ const Stall = require('../models/Stall');
 const StallAccessory = require('../models/StallAccessory');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 const cloudinary = require('cloudinary').v2;
 const emailService = require('../utils/emailService');
 const exhibitorRegistrationService = require('../services/exhibitorRegistrationService');
@@ -292,7 +293,7 @@ class ExhibitorAuthController {
 
             const token = jwt.sign(
                 { id: exhibitor._id, role: 'exhibitor', email: exhibitor.contact1.email, mobile: exhibitor.contact1.mobile, exhibitorName: exhibitor.exhibitorName },
-                process.env.JWT_SECRET || 'fallback_secret_key',
+                getJwtSecret(),
                 { expiresIn: '7d' }
             );
 

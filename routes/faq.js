@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
@@ -14,7 +14,7 @@ const verifyToken = (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'No token provided' });
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        req.user = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         next();
     } catch (err) {
         return res.status(401).json({ success: false, message: 'Token expired or invalid' });
@@ -46,22 +46,22 @@ const upload = multer({
     }
 });
 
-// GET /api/faq — public
+// GET /api/faq â€” public
 router.get('/', cacheControl(120), (req, res) => faqController.getFAQ(req, res));
 
-// POST /api/faq/headings — update section headings
+// POST /api/faq/headings â€” update section headings
 router.post('/headings', verifyToken, (req, res) => faqController.updateHeadings(req, res));
 
-// POST /api/faq/items — add a new FAQ item
+// POST /api/faq/items â€” add a new FAQ item
 router.post('/items', verifyToken, (req, res) => faqController.addItem(req, res));
 
-// PUT /api/faq/items/:itemId — update item
+// PUT /api/faq/items/:itemId â€” update item
 router.put('/items/:itemId', verifyToken, (req, res) => faqController.updateItem(req, res));
 
 // DELETE /api/faq/items/:itemId
 router.delete('/items/:itemId', verifyToken, (req, res) => faqController.deleteItem(req, res));
 
-// POST /api/faq/image — upload image
+// POST /api/faq/image â€” upload image
 router.post('/image', verifyToken, upload.single('image'), optimizeImage, (req, res) => faqController.uploadImage(req, res));
 
 module.exports = router;

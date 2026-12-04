@@ -1,11 +1,12 @@
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 const protectExhibitor = async (req, res, next) => {
     let token;
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         try {
             token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_key');
+            const decoded = jwt.verify(token, getJwtSecret());
             
             if (decoded.role !== 'exhibitor') {
                 return res.status(403).json({ success: false, message: 'Not authorized as exhibitor' });
@@ -26,7 +27,7 @@ const protectBuyer = async (req, res, next) => {
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         try {
             token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_key');
+            const decoded = jwt.verify(token, getJwtSecret());
             
             if (decoded.role !== 'buyer') {
                 return res.status(403).json({ success: false, message: 'Not authorized as buyer' });

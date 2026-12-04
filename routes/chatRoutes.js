@@ -1,18 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const ChatMessage = require('../models/ChatMessage');
-const jwt = require('jsonwebtoken');
+const { authMiddleware } = require('../middleware/authMiddleware');
 
-const flexAuth = (req, res, next) => {
-    const auth = req.headers.authorization;
-    if (auth && auth.startsWith('Bearer ')) {
-        try {
-            req.user = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET || 'fallback_secret_key');
-        } catch (_) { }
-    }
-    next();
-};
-router.get('/messages/:roomId', flexAuth, async (req, res) => {
+const escapeRegex = (str) => String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+router.get('/messages/:roomId', authMiddleware, async (req, res) => {
     try {
         const msgs = await ChatMessage.find({ roomId: req.params.roomId })
             .sort({ createdAt: 1 })
@@ -22,11 +15,11 @@ router.get('/messages/:roomId', flexAuth, async (req, res) => {
         res.status(500).json({ success: false, message: err.message });
     }
 });
-router.get('/rooms', flexAuth, async (req, res) => {
+router.get('/rooms', authMiddleware, async (req, res) => {
     try {
-        const adminUsername = req.query.adminUsername || '';
-        const adminRole = req.query.adminRole?.toLowerCase().replace(/\s+/g, '-') || '';
-        const isSuperAdmin = adminRole === 'super-admin' || adminRole === 'ihwe–super-administrator' || adminRole.includes('super');
+        const adminUsername = req.user?.username || req.user?.fullName || '';
+        const adminRole = String(req.user?.role || '').toLowerCase().replace(/\s+/g, '-');
+        const isSuperAdmin = adminRole === 'super-admin' || adminRole === 'ihweâ€“super-administrator' || adminRole.includes('super');
 
         const ExhibitorRegistration = require('../models/ExhibitorRegistration');
         const BuyerRegistration = require('../models/BuyerRegistration');
@@ -35,7 +28,7 @@ router.get('/rooms', flexAuth, async (req, res) => {
         let exFilter = {};
         if (!isSuperAdmin) {
             exFilter = adminUsername
-                ? { spokenWith: { $regex: new RegExp(`^${adminUsername.trim()}$`, 'i') } }
+                ? { spokenWith: { $regex: new RegExp(`^${escapeRegex(adminUsername.trim())}$`, 'i') } }
                 : { _id: null };
         }
         const assignedExhibitors = await ExhibitorRegistration.find(exFilter)
@@ -100,7 +93,7 @@ router.get('/rooms', flexAuth, async (req, res) => {
 });
 
 // Mark messages as read
-router.put('/read/:roomId', flexAuth, async (req, res) => {
+router.put('/read/:roomId', authMiddleware, async (req, res) => {
     try {
         const { readerType } = req.body; // 'admin' or 'exhibitor' or 'buyer'
         if (readerType === 'admin') {
@@ -117,7 +110,7 @@ router.put('/read/:roomId', flexAuth, async (req, res) => {
 });
 
 // Unread count for user
-router.get('/unread/:roomId', flexAuth, async (req, res) => {
+router.get('/unread/:roomId', authMiddleware, async (req, res) => {
     try {
         const { userType } = req.query; // 'exhibitor' or 'buyer'
         const filter = {

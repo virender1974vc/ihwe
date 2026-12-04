@@ -4,6 +4,7 @@ const multer = require('multer');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const cloudinary = require('cloudinary').v2;
 const clientDocumentController = require('../controllers/clientDocumentController');
+const { authMiddleware, crmStaffMiddleware } = require('../middleware/authMiddleware');
 
 // Cloudinary Configuration
 cloudinary.config({
@@ -40,12 +41,12 @@ const storage = new CloudinaryStorage({
 const upload = multer({ storage: storage });
 
 // Routes
-router.post('/upload', upload.single('file'), clientDocumentController.uploadClientDocument);
-router.get('/proxy/download', clientDocumentController.downloadProxy);
-router.get('/admin/pending', clientDocumentController.getPendingDocuments);
-router.get('/:client_id', clientDocumentController.getClientDocuments);
-router.patch('/:id/status', clientDocumentController.updateDocumentStatus);
-router.post('/:id/comment', clientDocumentController.addDocumentComment);
-router.delete('/:id', clientDocumentController.deleteClientDocument);
+router.post('/upload', authMiddleware, upload.single('file'), clientDocumentController.uploadClientDocument);
+router.get('/proxy/download', authMiddleware, clientDocumentController.downloadProxy);
+router.get('/admin/pending', authMiddleware, crmStaffMiddleware, clientDocumentController.getPendingDocuments);
+router.get('/:client_id', authMiddleware, clientDocumentController.getClientDocuments);
+router.patch('/:id/status', authMiddleware, crmStaffMiddleware, clientDocumentController.updateDocumentStatus);
+router.post('/:id/comment', authMiddleware, crmStaffMiddleware, clientDocumentController.addDocumentComment);
+router.delete('/:id', authMiddleware, crmStaffMiddleware, clientDocumentController.deleteClientDocument);
 
 module.exports = router;

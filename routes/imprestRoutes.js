@@ -9,7 +9,10 @@ const {
   updateImprestStatus,
 } = require("../controllers/imprestController");
 
+const { authMiddleware, adminMiddleware } = require("../middleware/authMiddleware");
+
 const router = express.Router();
+router.use(authMiddleware);
 const uploadDir = path.join(__dirname, "../uploads/imprest");
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
@@ -33,6 +36,6 @@ const upload = multer({
 router.get("/", getImprestRequests);
 router.get("/:id", getImprestRequestById);
 router.post("/", upload.single("attachment"), createImprestRequest);
-router.patch("/:id/status", updateImprestStatus);
+router.patch("/:id/status", adminMiddleware, updateImprestStatus);
 
 module.exports = router;

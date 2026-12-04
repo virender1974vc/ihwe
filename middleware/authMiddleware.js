@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 const authMiddleware = (req, res, next) => {
     const authHeader = req.headers['authorization'];
@@ -9,7 +10,7 @@ const authMiddleware = (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        const decoded = jwt.verify(token, getJwtSecret());
         req.user = decoded;
         next();
     } catch (err) {
@@ -31,4 +32,18 @@ const adminMiddleware = (req, res, next) => {
     }
 };
 
-module.exports = { authMiddleware, adminMiddleware };
+const crmStaffMiddleware = (req, res, next) => {
+    const userRole = req.user?.role
+        ?.toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    const externalRoles = ['exhibitor', 'buyer', 'seller', 'visitor', 'delegate'];
+
+    if (req.user && userRole && !externalRoles.includes(userRole)) {
+        next();
+    } else {
+        return res.status(403).json({ success: false, message: 'CRM staff access only' });
+    }
+};
+
+module.exports = { authMiddleware, adminMiddleware, crmStaffMiddleware };

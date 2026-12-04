@@ -543,6 +543,7 @@ app.set('io', io);
 
 // Authenticated namespace used only by the attendance-app employee communication module.
 // Identity comes from the signed JWT, never from client-supplied user IDs.
+const { getJwtSecret } = require('./utils/jwtSecret');
 const communicationIo = io.of('/communications');
 app.set('communicationIo', communicationIo);
 communicationIo.use(async (socket, next) => {
@@ -550,7 +551,7 @@ communicationIo.use(async (socket, next) => {
     const raw = socket.handshake.auth?.token || socket.handshake.headers?.authorization || '';
     const token = String(raw).replace(/^Bearer\s+/i, '');
     if (!token) return next(new Error('Authentication required.'));
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+    const decoded = jwt.verify(token, getJwtSecret());
     const id = String(decoded?.id || decoded?._id || '');
     if (!mongoose.Types.ObjectId.isValid(id)) return next(new Error('Invalid authenticated user.'));
     const CommunicationUser = require('./models/User');

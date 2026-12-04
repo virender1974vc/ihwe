@@ -3,6 +3,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const uploadMiddleware = require("../middlewares/upload.js");
+const { authMiddleware, crmStaffMiddleware } = require("../middleware/authMiddleware");
 const {
   addCompany,
   getCompanies,
@@ -74,6 +75,9 @@ const udyamCertStorage = multer.diskStorage({
 const upload = multer({ storage });
 const contactUpload = multer({ storage: contactPhotoStorage });
 const udyamCertUpload = multer({ storage: udyamCertStorage });
+
+// Require authenticated CRM/admin staff for all company routes
+router.use(authMiddleware, crmStaffMiddleware);
 
 // GET /api/companies — cached ONLY for dashboard calls (where it's heavy and unpaginated)
 router.get("/", async (req, res) => {

@@ -1,6 +1,7 @@
 const SellerRegistration = require('../models/SellerRegistration');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 const emailService = require('../utils/emailService');
 
 class SellerAuthController {
@@ -67,7 +68,7 @@ class SellerAuthController {
 
             const token = jwt.sign(
                 { id: seller._id, role: 'seller', email: seller.emailAddress, mobile: seller.mobileNumber, name: seller.companyName },
-                process.env.JWT_SECRET || 'fallback_secret_key',
+                getJwtSecret(),
                 { expiresIn: '7d' }
             );
 

@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const adminUsersController = require('../controllers/adminUsersController');
@@ -14,7 +14,7 @@ cloudinary.config({
 });
 
 // Configure Cloudinary storage for admin user image uploads (HOD photo, profile photo,
-// signature) — folder is picked per-field so one multer instance can handle all three.
+// signature) â€” folder is picked per-field so one multer instance can handle all three.
 const FOLDER_BY_FIELD = {
     hodImage: 'hod-passport-photos',
     profileImage: 'admin-profile-photos',
@@ -40,7 +40,7 @@ const verifyToken = (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        const decoded = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         req.user = decoded;
         next();
     } catch (err) {

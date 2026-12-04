@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
@@ -12,7 +12,7 @@ const verifyToken = (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'No token provided' });
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        req.user = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         next();
     } catch (err) {
         return res.status(401).json({ success: false, message: 'Token expired or invalid' });
@@ -44,22 +44,22 @@ const upload = multer({
     }
 });
 
-// GET /api/healthcare-sectors — public
+// GET /api/healthcare-sectors â€” public
 router.get('/', (req, res) => healthcareSectorsController.getHealthcareSectors(req, res));
 
-// POST /api/healthcare-sectors/headings — update section headings
+// POST /api/healthcare-sectors/headings â€” update section headings
 router.post('/headings', verifyToken, (req, res) => healthcareSectorsController.updateHeadings(req, res));
 
-// POST /api/healthcare-sectors/cards — add a new card
+// POST /api/healthcare-sectors/cards â€” add a new card
 router.post('/cards', verifyToken, (req, res) => healthcareSectorsController.addCard(req, res));
 
-// PUT /api/healthcare-sectors/cards/:cardId — update card
+// PUT /api/healthcare-sectors/cards/:cardId â€” update card
 router.put('/cards/:cardId', verifyToken, (req, res) => healthcareSectorsController.updateCard(req, res));
 
 // DELETE /api/healthcare-sectors/cards/:cardId
 router.delete('/cards/:cardId', verifyToken, (req, res) => healthcareSectorsController.deleteCard(req, res));
 
-// POST /api/healthcare-sectors/image — upload image
+// POST /api/healthcare-sectors/image â€” upload image
 router.post('/image', verifyToken, upload.single('image'), (req, res) => healthcareSectorsController.uploadImage(req, res));
 
 module.exports = router;

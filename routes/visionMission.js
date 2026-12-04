@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const visionMissionController = require('../controllers/visionMissionController');
@@ -9,7 +9,7 @@ const verifyToken = (req, res, next) => {
     if (!authHeader) return res.status(401).json({ success: false, message: 'Unauthorized' });
     
     const token = authHeader.split(' ')[1];
-    jwt.verify(token, process.env.JWT_SECRET || 'your_jwt_secret', (err, user) => {
+    jwt.verify(token, require('../utils/jwtSecret').getJwtSecret(), (err, user) => {
         if (err) return res.status(403).json({ success: false, message: 'Token is invalid' });
         req.user = user;
         next();

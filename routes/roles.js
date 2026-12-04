@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const rolesController = require('../controllers/rolesController');
+const { authMiddleware, adminMiddleware } = require('../middleware/authMiddleware');
+
+router.use(authMiddleware, adminMiddleware);
 
 // All role management routes
 router.get('/', (req, res) => rolesController.getAllRoles(req, res));
