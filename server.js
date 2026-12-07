@@ -162,35 +162,52 @@ global.secondaryDB = mongoose;
 const { createApiRateLimiter } = require("./middleware/rateLimiter");
 const app = express();
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
 const PORT = process.env.PORT || 5000;
 app.use('/api/payment/webhook', require('./routes/payment'));
 
 // Middleware
-app.use(cors());
-// const allowedOrigins = [
-//   "https://ihwe.in",
-//   "https://www.ihwe.in",
-//   "https://api.ihwe.in",
-//   "https://admin.ihwe.in",
-//   "http://localhost:8080"
-// ];
+const defaultOrigins = [
+  "https://ihwe.in",
+  "https://www.ihwe.in",
+  "https://api.ihwe.in",
+  "https://admin.ihwe.in",
+];
+if (process.env.NODE_ENV !== "production") {
+  defaultOrigins.push(
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:8080",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:8080"
+  );
+}
+const extraOrigins = String(process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...extraOrigins]));
 
-// app.use(
-//   cors({
-//     origin: function (origin, callback) {
-//       // allow requests with no origin (like Postman / mobile apps)
-//       if (!origin) return callback(null, true);
+const corsOriginValidator = (origin, callback) => {
+  if (!origin) return callback(null, true);
+  if (allowedOrigins.includes(origin)) return callback(null, true);
+  console.warn(`⚠️ CORS blocked for origin: ${origin}`);
+  return callback(new Error("Not allowed by CORS"));
+};
 
-//       if (allowedOrigins.includes(origin)) {
-//         return callback(null, true);
-//       } else {
-//         console.warn(`⚠️ CORS blocked for origin: ${origin}`);
-//         return callback(new Error("Not allowed by CORS"));
-//       }
-//     },
-//     credentials: true
-//   })
-// );
+app.use(
+  cors({
+    origin: corsOriginValidator,
+    credentials: true
+  })
+);
 
 app.use(bodyParser.json({ limit: "10mb" }));
 app.use(bodyParser.urlencoded({ limit: "10mb", extended: true }));
@@ -520,7 +537,10 @@ app.use((err, req, res, next) => {
   }
   if (err) {
     console.error('Unhandled request error:', err);
-    return res.status(500).json({ success: false, message: err.message || 'Internal server error' });
+    const message = process.env.NODE_ENV === 'production'
+      ? 'Internal server error'
+      : (err.message || 'Internal server error');
+    return res.status(err.status || 500).json({ success: false, message });
   }
   next();
 });
@@ -537,7 +557,7 @@ app.use((err, req, res, next) => {
 // ── Socket.io setup ───────────────────────────────────────────────────────────
 const httpServer = http.createServer(app);
 const io = new Server(httpServer, {
-  cors: { origin: '*', methods: ['GET', 'POST'] }
+  cors: { origin: corsOriginValidator, methods: ['GET', 'POST'], credentials: true }
 });
 app.set('io', io);
 
@@ -628,24 +648,52 @@ const onlineUsers = new Map();
 // Track roomId → Set of socketIds
 const roomSockets = new Map();
 
+io.use((socket, next) => {
+  try {
+    const raw = socket.handshake.auth?.token || socket.handshake.headers?.authorization || '';
+    const token = String(raw).replace(/^Bearer\s+/i, '').trim();
+    if (!token) {
+      return next(new Error('Authentication required.'));
+    }
+    const decoded = jwt.verify(token, getJwtSecret());
+    socket.user = decoded;
+    next();
+  } catch (_) {
+    return next(new Error('Invalid or expired socket token.'));
+  }
+});
+
 io.on('connection', (socket) => {
 
   // Join a chat room
-  socket.on('join_room', ({ roomId, userId, userType, userName }) => {
+  socket.on('join_room', ({ roomId, userId, userType, userName } = {}) => {
+    if (!roomId) return;
+    const role = String(socket.user?.role || '').toLowerCase();
+    const authId = String(socket.user?.id || socket.user?._id || '');
+    if ((role === 'exhibitor' || role === 'buyer') && String(roomId) !== authId) {
+      return;
+    }
+    const effectiveId = authId || userId;
     socket.join(roomId);
-    onlineUsers.set(socket.id, { userId, userType, roomId, userName });
+    onlineUsers.set(socket.id, { userId: effectiveId, userType: role || userType, roomId, userName });
     if (!roomSockets.has(roomId)) roomSockets.set(roomId, new Set());
     roomSockets.get(roomId).add(socket.id);
 
     // Tell everyone in room this user is online
-    io.to(roomId).emit('user_status', { userId, userType, userName, online: true });
+    io.to(roomId).emit('user_status', { userId: effectiveId, userType: role || userType, userName, online: true });
   });
 
   // Admin joins global notification room
   socket.on('join_admin', ({ adminId, adminName } = {}) => {
+    const role = String(socket.user?.role || '').toLowerCase();
+    if (!role || ['exhibitor', 'buyer', 'seller', 'visitor', 'delegate'].includes(role)) {
+      return;
+    }
+    const resolvedName = socket.user?.username || adminName || 'Admin';
+    const resolvedId = String(socket.user?.id || socket.user?._id || adminId || '');
     socket.join('admin_room');
-    if (adminName) socket.join(`admin_room_${adminName.toLowerCase()}`);
-    if (adminId) onlineUsers.set(socket.id, { userId: adminId, userType: 'admin', roomId: 'admin_room', userName: adminName || 'Admin' });
+    if (resolvedName) socket.join(`admin_room_${resolvedName.toLowerCase()}`);
+    if (resolvedId) onlineUsers.set(socket.id, { userId: resolvedId, userType: 'admin', roomId: 'admin_room', userName: resolvedName });
   });
 
   // Lightweight room used for app-wide exhibitor operational notifications.

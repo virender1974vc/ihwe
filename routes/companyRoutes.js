@@ -72,9 +72,10 @@ const udyamCertStorage = multer.diskStorage({
   }
 });
 
-const upload = multer({ storage });
-const contactUpload = multer({ storage: contactPhotoStorage });
-const udyamCertUpload = multer({ storage: udyamCertStorage });
+const { createSafeFileFilter, ALLOWED_IMAGE_EXTS, ALLOWED_DOC_EXTS, DEFAULT_UPLOAD_LIMITS } = require("../utils/uploadFilters");
+const upload = multer({ storage, fileFilter: createSafeFileFilter(ALLOWED_IMAGE_EXTS), limits: DEFAULT_UPLOAD_LIMITS });
+const contactUpload = multer({ storage: contactPhotoStorage, fileFilter: createSafeFileFilter(ALLOWED_IMAGE_EXTS), limits: DEFAULT_UPLOAD_LIMITS });
+const udyamCertUpload = multer({ storage: udyamCertStorage, fileFilter: createSafeFileFilter(ALLOWED_DOC_EXTS), limits: DEFAULT_UPLOAD_LIMITS });
 
 // Require authenticated CRM/admin staff for all company routes
 router.use(authMiddleware, crmStaffMiddleware);

@@ -1,8 +1,8 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 dotenv.config();
 
-const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/medical_expo";
+const MONGO_URI = process.env.MONGO_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
 
 async function migrate() {
     try {

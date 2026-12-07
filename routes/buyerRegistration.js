@@ -13,7 +13,12 @@ const storage = multer.diskStorage({
     },
     filename: (req, file, cb) => cb(null, `${Date.now()}-${file.originalname}`)
 });
-const upload = multer({ storage });
+const { createSafeFileFilter, ALLOWED_DOC_EXTS, DEFAULT_UPLOAD_LIMITS } = require('../utils/uploadFilters');
+const upload = multer({
+    storage,
+    fileFilter: createSafeFileFilter(ALLOWED_DOC_EXTS),
+    limits: DEFAULT_UPLOAD_LIMITS,
+});
 
 const BuyerRegistration = require('../models/BuyerRegistration');
 

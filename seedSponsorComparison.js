@@ -1,10 +1,10 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const SponsorComparison = require('./models/SponsorComparison');
 require('dotenv').config();
 
 const seedSponsorComparison = async () => {
     try {
-        const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || "mongodb://localhost:27017/ihwe";
+        const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
         await mongoose.connect(uri);
         console.log('Connected to MongoDB for Sponsor Comparison seed');
 
@@ -66,31 +66,31 @@ const seedSponsorComparison = async () => {
         const defaultComparison = [
             {
                 benefit: "Logo on all event branding",
-                values: ["✔", "✔", "✔", "✔", "✔", "✔", "✔", "✔"],
+                values: ["âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”"],
             },
             {
                 benefit: "Keynote / Speaking Opportunity",
-                values: ["30 mins", "20 mins", "—", "—", "—", "—", "—", "—"],
+                values: ["30 mins", "20 mins", "â€”", "â€”", "â€”", "â€”", "â€”", "â€”"],
             },
             {
                 benefit: "Exhibition Space",
-                values: ["12 sqm", "9 sqm", "6 sqm", "—", "—", "—", "2 sqm", "—"],
+                values: ["12 sqm", "9 sqm", "6 sqm", "â€”", "â€”", "â€”", "2 sqm", "â€”"],
             },
             {
                 benefit: "Ad in Souvenir",
-                values: ["Full Page", "Half Page", "Half Page", "Listing", "Listing", "Listing", "Listing", "—"],
+                values: ["Full Page", "Half Page", "Half Page", "Listing", "Listing", "Listing", "Listing", "â€”"],
             },
             {
                 benefit: "Press Release Mentions",
-                values: ["All", "Featured", "Featured", "—", "—", "—", "—", "—"],
+                values: ["All", "Featured", "Featured", "â€”", "â€”", "â€”", "â€”", "â€”"],
             },
             {
                 benefit: "Complimentary Delegate Passes",
-                values: ["12", "8", "6", "4", "4", "2", "2", "—"],
+                values: ["12", "8", "6", "4", "4", "2", "2", "â€”"],
             },
             {
                 benefit: "VIP Lounge Access",
-                values: ["✔", "✔", "✔", "✔", "✔", "✔", "✔", "—"],
+                values: ["âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "â€”"],
             },
         ];
 

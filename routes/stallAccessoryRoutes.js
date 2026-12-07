@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/stallAccessoryController');
 const jwt = require('jsonwebtoken');
@@ -107,13 +107,18 @@ router.post('/verify-payment', requireExhibitor, async (req, res) => {
         } = req.body;
 
         // Verify signature
+        const secret = process.env.RAZORPAY_KEY_SECRET;
+        if (!secret) {
+            return res.status(500).json({ success: false, message: 'Payment gateway secret is not configured' });
+        }
         const body = razorpay_order_id + '|' + razorpay_payment_id;
         const expected = crypto
-            .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || 'placeholder_secret')
+            .createHmac('sha256', secret)
             .update(body)
             .digest('hex');
-
-        if (expected !== razorpay_signature)
+        const expectedBuf = Buffer.from(expected, 'utf8');
+        const actualBuf = Buffer.from(String(razorpay_signature || ''), 'utf8');
+        if (expectedBuf.length !== actualBuf.length || !crypto.timingSafeEqual(expectedBuf, actualBuf))
             return res.status(400).json({ success: false, message: 'Invalid payment signature' });
 
         const reg = await ExhibitorRegistration.findById(exhibitorRegistrationId);

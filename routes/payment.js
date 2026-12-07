@@ -582,15 +582,17 @@ router.post('/installment/:registrationId/:installmentNumber', async (req, res) 
 router.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
     try {
         const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-        if (!webhookSecret) return res.status(200).json({ received: true });
+        if (!webhookSecret) return res.status(503).json({ success: false, message: 'Webhook secret not configured' });
 
-        const signature = req.headers['x-razorpay-signature'];
+        const signature = String(req.headers['x-razorpay-signature'] || '');
         const expectedSig = crypto
             .createHmac('sha256', webhookSecret)
             .update(req.body)
             .digest('hex');
 
-        if (signature !== expectedSig) {
+        const expectedBuf = Buffer.from(expectedSig, 'utf8');
+        const actualBuf = Buffer.from(signature, 'utf8');
+        if (expectedBuf.length !== actualBuf.length || !crypto.timingSafeEqual(expectedBuf, actualBuf)) {
             return res.status(400).json({ success: false, message: 'Invalid webhook signature' });
         }
 

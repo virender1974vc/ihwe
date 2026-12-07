@@ -13,7 +13,7 @@ class VerifyController {
             if (!email) return res.status(400).json({ success: false, message: 'Email is required' });
 
             const result = await verifyService.sendEmailOtp(email, profile, name, eventName);
-            
+
             if (result.success) {
                 res.json({ success: true, message: 'OTP sent to email' });
             } else {
@@ -32,7 +32,7 @@ class VerifyController {
         try {
             const { email, otp } = req.body;
             const success = await verifyService.verifyEmailOtp(email, otp);
-            
+
             if (success) {
                 res.json({ success: true, message: 'Email verified successfully' });
             } else {
@@ -53,7 +53,7 @@ class VerifyController {
             if (!phone) return res.status(400).json({ success: false, message: 'Phone number is required' });
 
             const result = await verifyService.sendPhoneOtp(phone, profile, name, eventName);
-            
+
             if (result.success) {
                 res.json({ success: true, message: 'OTP sent to WhatsApp' });
             } else {
@@ -61,9 +61,9 @@ class VerifyController {
             }
         } catch (err) {
             console.error('Send Phone OTP Error:', err);
-            res.status(500).json({ 
-                success: false, 
-                message: err.message || 'Server Error: Failed to process WhatsApp request' 
+            res.status(500).json({
+                success: false,
+                message: err.message || 'Server Error: Failed to process WhatsApp request'
             });
         }
     }
@@ -75,7 +75,7 @@ class VerifyController {
         try {
             const { phone, otp } = req.body;
             const success = await verifyService.verifyPhoneOtp(phone, otp);
-            
+
             if (success) {
                 res.json({ success: true, message: 'Phone verified successfully' });
             } else {

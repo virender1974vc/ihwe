@@ -2,6 +2,7 @@ const Otp = require('../models/Otp');
 const emailService = require('../utils/emailService');
 const whatsapp = require('../utils/whatsapp');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const { getJwtSecret } = require('../utils/jwtSecret');
 class OtpController {
     /**
@@ -17,11 +18,11 @@ class OtpController {
             }
 
             // Generate 6-digit OTP
-            const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+            const otpCode = crypto.randomInt(100000, 1000000).toString();
 
             // Save to DB (expires in 5 mins per schema)
             await Otp.findOneAndUpdate(
-                { identifier, type },
+                { identifier: String(identifier), type: String(type) },
                 { otp: otpCode, createdAt: new Date() },
                 { upsert: true, returnDocument: 'after' }
             );
@@ -47,11 +48,11 @@ class OtpController {
         try {
             const { identifier, otp, type } = req.body;
 
-            if (!identifier || !otp || !type) {
-                return res.status(400).json({ success: false, message: 'Missing fields' });
+            if (!identifier || !otp || !type || typeof identifier !== 'string' || typeof type !== 'string' || (typeof otp !== 'string' && typeof otp !== 'number')) {
+                return res.status(400).json({ success: false, message: 'Missing or invalid fields' });
             }
 
-            const otpRecord = await Otp.findOne({ identifier, type, otp });
+            const otpRecord = await Otp.findOne({ identifier: String(identifier), type: String(type), otp: String(otp) });
 
             if (!otpRecord) {
                 return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });

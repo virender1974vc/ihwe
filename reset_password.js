@@ -4,7 +4,7 @@ require('dotenv').config();
 
 async function run() {
   try {
-    const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || "mongodb://localhost:27017/ihwe";
+    const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
     await mongoose.connect(uri);
     
     let user = await User.findOne({ username: 'testadmin' });
@@ -14,9 +14,13 @@ async function run() {
         role: 'Super Admin',
       });
     }
-    user.password = 'admin123';
+    const newPassword = process.env.RESET_ADMIN_PASSWORD || process.argv[2];
+    if (!newPassword) {
+      throw new Error('Provide new password via RESET_ADMIN_PASSWORD env var or CLI arg');
+    }
+    user.password = newPassword;
     await user.save();
-    console.log('Successfully set password for testadmin to admin123');
+    console.log('Successfully updated password for', user.username);
     
     await mongoose.disconnect();
   } catch (err) {

@@ -144,7 +144,12 @@ const kycDiskStorage = multer.diskStorage({
         cb(null, 'ihwe-' + uniqueSuffix + '-' + file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_'));
     }
 });
-const kycUpload = multer({ storage: kycDiskStorage });
+const { createSafeFileFilter, ALLOWED_DOC_EXTS, DEFAULT_UPLOAD_LIMITS } = require('../utils/uploadFilters');
+const kycUpload = multer({
+    storage: kycDiskStorage,
+    fileFilter: createSafeFileFilter(ALLOWED_DOC_EXTS),
+    limits: DEFAULT_UPLOAD_LIMITS,
+});
 const kycStorage = null; // Removed Cloudinary
 
 // KYC document configuration

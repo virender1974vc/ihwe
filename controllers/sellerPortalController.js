@@ -622,12 +622,17 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
         // Verify signature
         const crypto = require('crypto');
+        const secret = process.env.RAZORPAY_KEY_SECRET;
+        if (!secret) {
+            return res.status(500).json({ success: false, message: 'Payment gateway secret is not configured' });
+        }
         const expectedSig = crypto
-            .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || 'placeholder_secret')
+            .createHmac('sha256', secret)
             .update(`${razorpay_order_id}|${razorpay_payment_id}`)
             .digest('hex');
-
-        if (expectedSig !== razorpay_signature) {
+        const expectedBuf = Buffer.from(expectedSig, 'utf8');
+        const actualBuf = Buffer.from(String(razorpay_signature || ''), 'utf8');
+        if (expectedBuf.length !== actualBuf.length || !crypto.timingSafeEqual(expectedBuf, actualBuf)) {
             return res.status(400).json({ success: false, message: 'Payment verification failed: invalid signature' });
         }
 

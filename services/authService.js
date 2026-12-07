@@ -102,8 +102,11 @@ class AuthService {
         if (!user) throw { status: 404, message: 'Admin not found' };
         if (!user.mobile) throw { status: 400, message: 'No mobile number associated with this account.' };
 
+        if (!otp || (typeof otp !== 'string' && typeof otp !== 'number')) {
+            throw { status: 400, message: 'Invalid OTP format' };
+        }
         const Otp = require('../models/Otp');
-        const otpRecord = await Otp.findOne({ identifier: user.mobile, otp: otp, type: 'phone' });
+        const otpRecord = await Otp.findOne({ identifier: user.mobile, otp: String(otp), type: 'phone' });
         if (!otpRecord) throw { status: 400, message: 'Invalid or expired OTP' };
         await Otp.deleteOne({ _id: otpRecord._id });
 

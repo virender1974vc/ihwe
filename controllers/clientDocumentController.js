@@ -242,14 +242,25 @@ exports.deleteClientDocument = async (req, res) => {
 exports.downloadProxy = async (req, res) => {
     try {
         const { url, download } = req.query;
-        if (!url) {
+        if (!url || typeof url !== 'string') {
             return res.status(400).json({ message: "URL is required" });
         }
 
-        let targetUrl = url;
+        let parsedUrl;
+        try {
+            parsedUrl = new URL(url);
+        } catch {
+            return res.status(400).json({ message: "Invalid URL" });
+        }
 
-        if (url.includes('cloudinary.com')) {
-            const urlParts = url.split('/upload/');
+        if (parsedUrl.protocol !== 'https:' || (parsedUrl.hostname !== 'res.cloudinary.com' && !parsedUrl.hostname.endsWith('.cloudinary.com'))) {
+            return res.status(400).json({ message: "Only HTTPS Cloudinary URLs are allowed" });
+        }
+
+        let targetUrl = parsedUrl.toString();
+
+        if (parsedUrl.pathname.includes('/upload/')) {
+            const urlParts = targetUrl.split('/upload/');
             if (urlParts.length > 1) {
                 let publicIdWithExt = urlParts[1];
                 // Remove version
@@ -292,7 +303,8 @@ exports.downloadProxy = async (req, res) => {
         }
 
         if (download === 'true') {
-            const fileName = url.split('/').pop().split('?')[0] || 'document';
+            const rawName = parsedUrl.pathname.split('/').pop() || 'document';
+            const fileName = rawName.replace(/[^a-zA-Z0-9._-]/g, '_') || 'document';
             res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
         } else {
             res.setHeader('Content-Disposition', 'inline');

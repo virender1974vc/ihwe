@@ -1,4 +1,4 @@
-require("dotenv").config();
+﻿require("dotenv").config();
 const mongoose = require("mongoose");
 const ExhibitionRole = require("./models/add_by_admin/ExhibitionRole");
 
@@ -19,7 +19,7 @@ const DEFAULT_ROLES = [
 
 const seedExhibitionRoles = async () => {
   try {
-    const mongoUri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/ihwe";
+    const mongoUri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || process.env.MONGODB_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
     await mongoose.connect(mongoUri);
     console.log("Connected to MongoDB for seeding exhibition roles");
 

@@ -1,10 +1,10 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const FabricationPartner = require('./models/FabricationPartner');
 require('dotenv').config();
 
 const seedFabricationPartner = async () => {
     try {
-        const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || "mongodb://localhost:27017/ihwe";
+        const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
         await mongoose.connect(uri);
         console.log('Connected to MongoDB for Fabrication Partner seed');
 
@@ -73,9 +73,9 @@ const seedFabricationPartner = async () => {
             packages: {
                 title: "PARTNERSHIP PACKAGES & INVESTMENT",
                 items: [
-                    { name: "ASSOCIATE PARTNER", price: "₹1,25,000 + GST", icon: "Globe", color: "#00767a", titleColor: "#ffffff" },
-                    { name: "PREFERRED PARTNER", price: "₹2,25,000 + GST", icon: "Star", color: "#7e8617", titleColor: "#ffffff" },
-                    { name: "PREMIER PARTNER", price: "₹3,75,000 + GST", icon: "Crown", color: "#ba7b07", titleColor: "#ffffff" }
+                    { name: "ASSOCIATE PARTNER", price: "â‚¹1,25,000 + GST", icon: "Globe", color: "#00767a", titleColor: "#ffffff" },
+                    { name: "PREFERRED PARTNER", price: "â‚¹2,25,000 + GST", icon: "Star", color: "#7e8617", titleColor: "#ffffff" },
+                    { name: "PREMIER PARTNER", price: "â‚¹3,75,000 + GST", icon: "Crown", color: "#ba7b07", titleColor: "#ffffff" }
                 ],
                 notes: [
                     { text: "Custom packages available on request", id: "note-1" },
@@ -85,9 +85,9 @@ const seedFabricationPartner = async () => {
             },
             footer: {
                 image: "/images/stall.png",
-                footerTitle: "LET’S DESIGN.",
-                footerSubtitle: "LET’S BUILD.",
-                footerItalicText: "LET’S GROW TOGETHER!",
+                footerTitle: "LETâ€™S DESIGN.",
+                footerSubtitle: "LETâ€™S BUILD.",
+                footerItalicText: "LETâ€™S GROW TOGETHER!",
                 footerGrowTitle: "Stall Designing & Fabrication",
                 email: "info@ihwe.in",
                 phone: "+91 9654900525",

@@ -1,4 +1,4 @@
-require("dotenv").config();
+﻿require("dotenv").config();
 const mongoose = require("mongoose");
 const EstimateTermsConfig = require("./models/EstimateTermsConfig");
 const {
@@ -33,7 +33,7 @@ const DEFAULT_DELIVERY_SPECIAL_REMARK = "Material dispatched as per the approved
 
 const seedEstimateTermsConfig = async () => {
   try {
-    const mongoUri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/ihwe";
+    const mongoUri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || process.env.MONGODB_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
     await mongoose.connect(mongoUri);
     console.log("Connected to MongoDB for seeding estimate terms config");
 
