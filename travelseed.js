@@ -74,9 +74,9 @@ const seedTravelPartner = async () => {
             packages: {
                 title: "PARTNERSHIP PACKAGES & INVESTMENT",
                 items: [
-                    { name: "Associate Partner", price: "â‚¹1,00,000 + GST", icon: "Send", color: "#4E9F3D", titleColor: "#4E9F3D" },
-                    { name: "Preferred Partner", price: "â‚¹2,00,000 + GST", icon: "Plane", color: "#0B2C66", titleColor: "#0B2C66" },
-                    { name: "Premier Partner", price: "â‚¹3,50,000 + GST", icon: "Crown", color: "#7C3AED", titleColor: "#7C3AED" }
+                    { name: "Associate Partner", price: "₹1,00,000 + GST", icon: "Send", color: "#4E9F3D", titleColor: "#4E9F3D" },
+                    { name: "Preferred Partner", price: "₹2,00,000 + GST", icon: "Plane", color: "#0B2C66", titleColor: "#0B2C66" },
+                    { name: "Premier Partner", price: "₹3,50,000 + GST", icon: "Crown", color: "#7C3AED", titleColor: "#7C3AED" }
                 ],
                 notes: [
                     { text: "Custom packages available on request", id: "note-1" },

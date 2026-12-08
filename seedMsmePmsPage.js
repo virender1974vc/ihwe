@@ -19,7 +19,7 @@ const seedMsmePmsPage = async () => {
       heroSubTitle2: "BENEFITS & REGISTRATION",
       heroDescription: "Exhibit at International Health & Wellness Expo 2026 with Financial Assistance from Ministry of MSME, Government of India.",
       heroBannerImg: "/msmepmsscheme/msme_pms_header_banner.png",
-      subsidyLimit: "â‚¹1,50,000",
+      subsidyLimit: "₹1,50,000",
       subsidyImg: "/msmepmsscheme/mony-bag.png",
       subsidyFeatures: [
         "Government Financial Support",
@@ -27,7 +27,7 @@ const seedMsmePmsPage = async () => {
         "Grow Your Business Globally"
       ],
       subsidyFooterTexts: [
-        "TYPICALLY â‚¹50,000 â€“ â‚¹1,00,000",
+        "TYPICALLY ₹50,000 – ₹1,00,000",
         "HIGHER SUPPORT FOR ELIGIBLE CASES"
       ],
       subsidyNotice: "*Subsidy amount may vary as per MSME guidelines, category and approval.",
@@ -54,7 +54,7 @@ const seedMsmePmsPage = async () => {
       ],
       benefitsTitle: "BENEFITS OF PMS SCHEME",
       benefits: [
-        { img: "/msmepmsscheme/reimbursement.png", title: "Up to â‚¹1.5 Lakh* Reimbursement", desc: "Subsidy on stall booking & participation cost" },
+        { img: "/msmepmsscheme/reimbursement.png", title: "Up to ₹1.5 Lakh* Reimbursement", desc: "Subsidy on stall booking & participation cost" },
         { img: "/msmepmsscheme/reducedCost.png", title: "Reduced Cost", desc: "Lower financial burden for market expansion" },
         { img: "/msmepmsscheme/marketexposure.png", title: "Market Exposure", desc: "Showcase your products to national & international buyers" },
         { img: "/msmepmsscheme/businessgrowth.png", title: "Business Growth", desc: "Generate leads & expand your network" },
@@ -84,7 +84,7 @@ const seedMsmePmsPage = async () => {
         "Should not have availed PMS benefit for the same exhibition in the previous financial year",
         "Subject to approval by Ministry of MSME"
       ],
-      formTitle: "APPLY FOR PMS SCHEME â€“ IHWE 2026",
+      formTitle: "APPLY FOR PMS SCHEME – IHWE 2026",
       formSubTitle: "Claim your subsidy and grow your business at IHWE 2026!",
       bottomCtaTitle: "Don't Miss This Government-Supported Opportunity!",
       bottomCtaHighlight: "Government-Supported Opportunity!",

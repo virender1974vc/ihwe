@@ -46,7 +46,7 @@ router.get('/', cacheControl(120), async (req, res) => {
     if (!glimpse) {
       glimpse = new Glimpse({
         subheading: "Event Glimpses",
-        heading: "BEST MOMENTS â€“ IHWE 2026",
+        heading: "BEST MOMENTS – IHWE 2026",
         highlightText: "BEST MOMENTS",
         description: "A glimpse into the energy, innovation, and success of IHWE 2026.",
         counterText: "Relive the moments that inspired connections and created impact",

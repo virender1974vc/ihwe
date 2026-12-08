@@ -46,22 +46,22 @@ const upload = multer({
     }
 });
 
-// GET /api/faq â€” public
+// GET /api/faq — public
 router.get('/', cacheControl(120), (req, res) => faqController.getFAQ(req, res));
 
-// POST /api/faq/headings â€” update section headings
+// POST /api/faq/headings — update section headings
 router.post('/headings', verifyToken, (req, res) => faqController.updateHeadings(req, res));
 
-// POST /api/faq/items â€” add a new FAQ item
+// POST /api/faq/items — add a new FAQ item
 router.post('/items', verifyToken, (req, res) => faqController.addItem(req, res));
 
-// PUT /api/faq/items/:itemId â€” update item
+// PUT /api/faq/items/:itemId — update item
 router.put('/items/:itemId', verifyToken, (req, res) => faqController.updateItem(req, res));
 
 // DELETE /api/faq/items/:itemId
 router.delete('/items/:itemId', verifyToken, (req, res) => faqController.deleteItem(req, res));
 
-// POST /api/faq/image â€” upload image
+// POST /api/faq/image — upload image
 router.post('/image', verifyToken, upload.single('image'), optimizeImage, (req, res) => faqController.uploadImage(req, res));
 
 module.exports = router;

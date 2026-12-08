@@ -19,7 +19,7 @@ router.get('/rooms', authMiddleware, async (req, res) => {
     try {
         const adminUsername = req.user?.username || req.user?.fullName || '';
         const adminRole = String(req.user?.role || '').toLowerCase().replace(/\s+/g, '-');
-        const isSuperAdmin = adminRole === 'super-admin' || adminRole === 'ihweâ€“super-administrator' || adminRole.includes('super');
+        const isSuperAdmin = adminRole === 'super-admin' || adminRole === 'ihwe–super-administrator' || adminRole.includes('super');
 
         const ExhibitorRegistration = require('../models/ExhibitorRegistration');
         const BuyerRegistration = require('../models/BuyerRegistration');

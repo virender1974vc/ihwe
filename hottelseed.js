@@ -73,9 +73,9 @@ const seedHotelStayPartner = async () => {
             packages: {
                 title: "PARTNERSHIP PACKAGES & INVESTMENT",
                 items: [
-                    { name: "ASSOCIATE PARTNER", price: "â‚¹1,00,000 + GST", icon: "Globe", color: "#0B3931", titleColor: "#ffffff" },
-                    { name: "PREFERRED PARTNER", price: "â‚¹2,00,000 + GST", icon: "Star", color: "#050A1A", titleColor: "#ffffff" },
-                    { name: "PREMIER PARTNER", price: "â‚¹3,50,000 + GST", icon: "Crown", color: "#1A365D", titleColor: "#ffffff" }
+                    { name: "ASSOCIATE PARTNER", price: "₹1,00,000 + GST", icon: "Globe", color: "#0B3931", titleColor: "#ffffff" },
+                    { name: "PREFERRED PARTNER", price: "₹2,00,000 + GST", icon: "Star", color: "#050A1A", titleColor: "#ffffff" },
+                    { name: "PREMIER PARTNER", price: "₹3,50,000 + GST", icon: "Crown", color: "#1A365D", titleColor: "#ffffff" }
                 ],
                 notes: [
                     { text: "Custom packages available on request", id: "note-1" },

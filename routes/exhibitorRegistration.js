@@ -7,7 +7,7 @@ const cloudinary = require('cloudinary').v2;
 const jwt = require('jsonwebtoken');
 const { authMiddleware } = require('../middleware/authMiddleware');
 
-// â”€â”€â”€ Server-Side In-Memory Cache â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Server-Side In-Memory Cache ─────────────────────────────────────────────
 // Caches each distinct GET query (page/filters/user scope) for 2 minutes to
 // avoid repeated DB+enrichment queries. Keyed by the full query string so
 // different pages, filters, or users never receive each other's cached data.
@@ -62,12 +62,12 @@ const storage = new CloudinaryStorage({
 
 const upload = multer({ storage });
 
-// GET all registrations â€” served from cache after first hit
+// GET all registrations — served from cache after first hit
 router.get('/', requireAdminAuth, async (req, res) => {
   const cacheKey = _cache.keyFor(req.query);
   const cached = _cache.get(cacheKey);
   if (cached) {
-    // Instant response from memory â€” no DB hit
+    // Instant response from memory — no DB hit
     return res.status(200).json(cached);
   }
   // Miss: call controller, intercept response, populate cache
@@ -79,7 +79,7 @@ router.get('/', requireAdminAuth, async (req, res) => {
   return exhibitorRegistrationController.getAllRegistrations(req, res);
 });
 
-// Aggregated totals across ALL matching registrations (not just the current page) â€”
+// Aggregated totals across ALL matching registrations (not just the current page) —
 // powers the stat cards. Must be declared before '/:id' so Express doesn't treat
 // "summary" as an :id param.
 router.get('/summary', requireAdminAuth, async (req, res) => {
@@ -97,7 +97,7 @@ router.get('/summary', requireAdminAuth, async (req, res) => {
 });
 
 // Distinct filter dropdown values (industry/source/status), scoped to the user,
-// across ALL of their registrations â€” not just the current page.
+// across ALL of their registrations — not just the current page.
 router.get('/filter-options', requireAdminAuth, async (req, res) => {
   const cacheKey = 'filter-options:' + _cache.keyFor(req.query);
   const cached = _cache.get(cacheKey);
@@ -112,7 +112,7 @@ router.get('/filter-options', requireAdminAuth, async (req, res) => {
   return exhibitorRegistrationController.getFilterOptions(req, res);
 });
 
-// Write operations â€” always invalidate cache so next GET is fresh
+// Write operations — always invalidate cache so next GET is fresh
 router.post('/', (req, res) => {
   _cache.clear();
   exhibitorRegistrationController.addRegistration(req, res);
@@ -130,7 +130,7 @@ router.delete('/:id', requireAdminAuth, (req, res) => {
 });
 router.get('/:id', authMiddleware, (req, res) => exhibitorRegistrationController.getRegistrationById(req, res));
 
-// Per-field KYC document upload (admin only) â€” uploads to Cloudinary, saves to THIS registration only
+// Per-field KYC document upload (admin only) — uploads to Cloudinary, saves to THIS registration only
 // Local Storage for Special Documents and KYC to avoid Cloudinary issues
 const kycDiskStorage = multer.diskStorage({
     destination: (req, file, cb) => {

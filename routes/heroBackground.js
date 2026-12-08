@@ -46,10 +46,10 @@ const upload = multer({
     }
 });
 
-// GET /api/hero-background â€” Get all
+// GET /api/hero-background — Get all
 router.get('/', cacheControl(60), (req, res) => heroBackgroundController.getAllHeroBackgrounds(req, res));
 
-// GET /api/hero-background/:id â€” Get by ID
+// GET /api/hero-background/:id — Get by ID
 router.get('/:id', cacheControl(60), (req, res) => heroBackgroundController.getHeroBackgroundById(req, res));
 
 // POST /api/hero-background/create

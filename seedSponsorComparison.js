@@ -66,31 +66,31 @@ const seedSponsorComparison = async () => {
         const defaultComparison = [
             {
                 benefit: "Logo on all event branding",
-                values: ["âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”"],
+                values: ["✔", "✔", "✔", "✔", "✔", "✔", "✔", "✔"],
             },
             {
                 benefit: "Keynote / Speaking Opportunity",
-                values: ["30 mins", "20 mins", "â€”", "â€”", "â€”", "â€”", "â€”", "â€”"],
+                values: ["30 mins", "20 mins", "—", "—", "—", "—", "—", "—"],
             },
             {
                 benefit: "Exhibition Space",
-                values: ["12 sqm", "9 sqm", "6 sqm", "â€”", "â€”", "â€”", "2 sqm", "â€”"],
+                values: ["12 sqm", "9 sqm", "6 sqm", "—", "—", "—", "2 sqm", "—"],
             },
             {
                 benefit: "Ad in Souvenir",
-                values: ["Full Page", "Half Page", "Half Page", "Listing", "Listing", "Listing", "Listing", "â€”"],
+                values: ["Full Page", "Half Page", "Half Page", "Listing", "Listing", "Listing", "Listing", "—"],
             },
             {
                 benefit: "Press Release Mentions",
-                values: ["All", "Featured", "Featured", "â€”", "â€”", "â€”", "â€”", "â€”"],
+                values: ["All", "Featured", "Featured", "—", "—", "—", "—", "—"],
             },
             {
                 benefit: "Complimentary Delegate Passes",
-                values: ["12", "8", "6", "4", "4", "2", "2", "â€”"],
+                values: ["12", "8", "6", "4", "4", "2", "2", "—"],
             },
             {
                 benefit: "VIP Lounge Access",
-                values: ["âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "âœ”", "â€”"],
+                values: ["✔", "✔", "✔", "✔", "✔", "✔", "✔", "—"],
             },
         ];
 

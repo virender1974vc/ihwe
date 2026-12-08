@@ -14,7 +14,7 @@ cloudinary.config({
 });
 
 // Configure Cloudinary storage for admin user image uploads (HOD photo, profile photo,
-// signature) â€” folder is picked per-field so one multer instance can handle all three.
+// signature) — folder is picked per-field so one multer instance can handle all three.
 const FOLDER_BY_FIELD = {
     hodImage: 'hod-passport-photos',
     profileImage: 'admin-profile-photos',

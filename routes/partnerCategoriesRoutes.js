@@ -33,7 +33,7 @@ const storage = new CloudinaryStorage({
             folder: 'ihwe_partners',
             allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
             transformation: [
-                { width: 400, crop: 'limit', quality: 'auto:good', fetch_format: 'auto' } // Compression â‰¤ 100kb
+                { width: 400, crop: 'limit', quality: 'auto:good', fetch_format: 'auto' } // Compression ≤ 100kb
             ]
         };
     },

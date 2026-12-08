@@ -51,16 +51,16 @@ const requireExhibitor = (req, res, next) => {
     }
 };
 
-// â”€â”€ Exhibitor: real complimentary balance for the logged-in exhibitor â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Exhibitor: real complimentary balance for the logged-in exhibitor ────────
 router.get('/my-entitlements', requireExhibitor, ctrl.getMyEntitlements);
 
-// â”€â”€ Accessories catalog (public read) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Accessories catalog (public read) ────────────────────────────────────────
 router.get('/accessories', ctrl.getAllAccessories);
 router.post('/accessories', upload.single('image'), ctrl.createAccessory);
 router.put('/accessories/:id', upload.single('image'), ctrl.updateAccessory);
 router.delete('/accessories/:id', ctrl.deleteAccessory);
 
-// â”€â”€ Orders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Orders ────────────────────────────────────────────────────────────────────
 router.get('/orders', flexAuth, ctrl.getAllOrders);
 router.get('/orders/:id', flexAuth, ctrl.getOrderById);
 router.post('/orders', ctrl.createOrder);           // admin creates order
@@ -75,7 +75,7 @@ router.put('/orders/:id/view', flexAuth, async (req, res) => {
     }
 });
 
-// â”€â”€ Exhibitor self-purchase: create Razorpay order â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Exhibitor self-purchase: create Razorpay order ───────────────────────────
 router.post('/create-payment-order', requireExhibitor, async (req, res) => {
     try {
         const { amount } = req.body;
@@ -84,7 +84,7 @@ router.post('/create-payment-order', requireExhibitor, async (req, res) => {
 
         const amountInPaise = Math.round(Number(amount) * 100);
         if (amountInPaise < 100)
-            return res.status(400).json({ success: false, message: 'Amount too low (min â‚¹1)' });
+            return res.status(400).json({ success: false, message: 'Amount too low (min ₹1)' });
 
         const order = await razorpay.orders.create({
             amount: amountInPaise,
@@ -98,7 +98,7 @@ router.post('/create-payment-order', requireExhibitor, async (req, res) => {
     }
 });
 
-// â”€â”€ Exhibitor self-purchase: verify payment & create order â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Exhibitor self-purchase: verify payment & create order ───────────────────
 router.post('/verify-payment', requireExhibitor, async (req, res) => {
     try {
         const {
@@ -216,7 +216,7 @@ router.post('/verify-payment', requireExhibitor, async (req, res) => {
     }
 });
 
-// â”€â”€ Exhibitor self-purchase: submit NEFT details for admin approval â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Exhibitor self-purchase: submit NEFT details for admin approval ──────────
 router.post('/neft-order', requireExhibitor, upload.single('paymentScreenshot'), async (req, res) => {
     try {
         const {
@@ -354,7 +354,7 @@ router.post('/neft-order', requireExhibitor, upload.single('paymentScreenshot'),
     }
 });
 
-// â”€â”€ Admin: approve pending NEFT payment and generate receipt â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Admin: approve pending NEFT payment and generate receipt ─────────────────
 router.put('/orders/:id/approve-neft', flexAuth, async (req, res) => {
     try {
         const order = await AccessoryOrder.findById(req.params.id);

@@ -44,22 +44,22 @@ const upload = multer({
     }
 });
 
-// GET /api/featured-services â€” public
+// GET /api/featured-services — public
 router.get('/', (req, res) => featuredServicesController.getFeaturedServices(req, res));
 
-// POST /api/featured-services/headings â€” update section headings
+// POST /api/featured-services/headings — update section headings
 router.post('/headings', verifyToken, (req, res) => featuredServicesController.updateHeadings(req, res));
 
-// POST /api/featured-services/cards â€” add a new card
+// POST /api/featured-services/cards — add a new card
 router.post('/cards', verifyToken, (req, res) => featuredServicesController.addCard(req, res));
 
-// PUT /api/featured-services/cards/:cardId â€” update card
+// PUT /api/featured-services/cards/:cardId — update card
 router.put('/cards/:cardId', verifyToken, (req, res) => featuredServicesController.updateCard(req, res));
 
 // DELETE /api/featured-services/cards/:cardId
 router.delete('/cards/:cardId', verifyToken, (req, res) => featuredServicesController.deleteCard(req, res));
 
-// POST /api/featured-services/image â€” upload image
+// POST /api/featured-services/image — upload image
 router.post('/image', verifyToken, upload.single('image'), (req, res) => featuredServicesController.uploadImage(req, res));
 
 module.exports = router;

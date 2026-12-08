@@ -44,22 +44,22 @@ const upload = multer({
     }
 });
 
-// GET /api/why-visit â€” public
+// GET /api/why-visit — public
 router.get('/', (req, res) => whyVisitController.getContent(req, res));
 
-// POST /api/why-visit/headings â€” update section headings
+// POST /api/why-visit/headings — update section headings
 router.post('/headings', verifyToken, (req, res) => whyVisitController.updateHeadings(req, res));
 
-// POST /api/why-visit/reasons â€” add a new reason card
+// POST /api/why-visit/reasons — add a new reason card
 router.post('/reasons', verifyToken, (req, res) => whyVisitController.addReason(req, res));
 
-// PUT /api/why-visit/reasons/:reasonId â€” update reason card
+// PUT /api/why-visit/reasons/:reasonId — update reason card
 router.put('/reasons/:reasonId', verifyToken, (req, res) => whyVisitController.updateReason(req, res));
 
 // DELETE /api/why-visit/reasons/:reasonId
 router.delete('/reasons/:reasonId', verifyToken, (req, res) => whyVisitController.deleteReason(req, res));
 
-// POST /api/why-visit/image â€” upload image
+// POST /api/why-visit/image — upload image
 router.post('/image', verifyToken, upload.single('image'), (req, res) => whyVisitController.uploadImage(req, res));
 
 module.exports = router;

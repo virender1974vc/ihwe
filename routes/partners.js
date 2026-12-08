@@ -45,35 +45,35 @@ const upload = multer({
 });
 
 /**
- * â”€â”€ GROUP ROUTES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ * ── GROUP ROUTES ──────────────────────────────────────────────────────────
  */
 
-// GET /api/partners â€” public
+// GET /api/partners — public
 router.get('/', (req, res) => partnersController.getAllGroups(req, res));
 
-// POST /api/partners/groups â€” add a new group
+// POST /api/partners/groups — add a new group
 router.post('/groups', verifyToken, (req, res) => partnersController.addGroup(req, res));
 
-// PUT /api/partners/groups/:groupId â€” update group headings
+// PUT /api/partners/groups/:groupId — update group headings
 router.put('/groups/:groupId', verifyToken, (req, res) => partnersController.updateGroup(req, res));
 
 // DELETE /api/partners/groups/:groupId
 router.delete('/groups/:groupId', verifyToken, (req, res) => partnersController.deleteGroup(req, res));
 
 /**
- * â”€â”€ PARTNER LOGO ROUTES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ * ── PARTNER LOGO ROUTES ──────────────────────────────────────────────────
  */
 
-// POST /api/partners/groups/:groupId/partners â€” add a partner to a group
+// POST /api/partners/groups/:groupId/partners — add a partner to a group
 router.post('/groups/:groupId/partners', verifyToken, (req, res) => partnersController.addPartner(req, res));
 
-// PUT /api/partners/groups/:groupId/partners/:partnerId â€” update partner details
+// PUT /api/partners/groups/:groupId/partners/:partnerId — update partner details
 router.put('/groups/:groupId/partners/:partnerId', verifyToken, (req, res) => partnersController.updatePartner(req, res));
 
 // DELETE /api/partners/groups/:groupId/partners/:partnerId
 router.delete('/groups/:groupId/partners/:partnerId', verifyToken, (req, res) => partnersController.deletePartner(req, res));
 
-// POST /api/partners/upload-logo â€” upload image
+// POST /api/partners/upload-logo — upload image
 router.post('/upload-logo', verifyToken, upload.single('logo'), (req, res) => partnersController.uploadLogo(req, res));
 
 module.exports = router;

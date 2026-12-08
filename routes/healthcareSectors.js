@@ -44,22 +44,22 @@ const upload = multer({
     }
 });
 
-// GET /api/healthcare-sectors â€” public
+// GET /api/healthcare-sectors — public
 router.get('/', (req, res) => healthcareSectorsController.getHealthcareSectors(req, res));
 
-// POST /api/healthcare-sectors/headings â€” update section headings
+// POST /api/healthcare-sectors/headings — update section headings
 router.post('/headings', verifyToken, (req, res) => healthcareSectorsController.updateHeadings(req, res));
 
-// POST /api/healthcare-sectors/cards â€” add a new card
+// POST /api/healthcare-sectors/cards — add a new card
 router.post('/cards', verifyToken, (req, res) => healthcareSectorsController.addCard(req, res));
 
-// PUT /api/healthcare-sectors/cards/:cardId â€” update card
+// PUT /api/healthcare-sectors/cards/:cardId — update card
 router.put('/cards/:cardId', verifyToken, (req, res) => healthcareSectorsController.updateCard(req, res));
 
 // DELETE /api/healthcare-sectors/cards/:cardId
 router.delete('/cards/:cardId', verifyToken, (req, res) => healthcareSectorsController.deleteCard(req, res));
 
-// POST /api/healthcare-sectors/image â€” upload image
+// POST /api/healthcare-sectors/image — upload image
 router.post('/image', verifyToken, upload.single('image'), (req, res) => healthcareSectorsController.uploadImage(req, res));
 
 module.exports = router;

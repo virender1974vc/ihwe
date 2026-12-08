@@ -75221,7 +75221,7 @@ const cities = [
   },
   {
     "cityCode": 15072,
-    "name": "NÃƒÂƒÃ‚Â¸rresundby",
+    "name": "Nørresundby",
     "stateCode": 949
   },
   {
@@ -85243,7 +85243,7 @@ const cities = [
   },
   {
     "cityCode": 17083,
-    "name": "Saint Martin dÃƒÂ¢Ã‚Â€Ã‚Â™Here",
+    "name": "Saint Martin d’Here",
     "stateCode": 1188
   },
   {
@@ -88632,7 +88632,7 @@ const cities = [
   },
   {
     "cityCode": 17763,
-    "name": "Noirmoutier-en-l\\ÃƒÂŽle, 1281"
+    "name": "Noirmoutier-en-l\\Île, 1281"
   },
   {
     "cityCode": 17764,
@@ -95270,7 +95270,7 @@ const cities = [
   },
   {
     "cityCode": 19093,
-    "name": "Alsbach-HÃƒÂ¤hnlein",
+    "name": "Alsbach-Hähnlein",
     "stateCode": 1367
   },
   {
@@ -110775,7 +110775,7 @@ const cities = [
   },
   {
     "cityCode": 22205,
-    "name": "CanicattÃƒÂ¬",
+    "name": "Canicattì",
     "stateCode": 1804
   },
   {
@@ -116572,7 +116572,7 @@ const cities = [
   },
   {
     "cityCode": 23371,
-    "name": "LusigliÃƒÂ¨",
+    "name": "Lusigliè",
     "stateCode": 1868
   },
   {
@@ -155520,7 +155520,7 @@ const cities = [
   },
   {
     "cityCode": 31176,
-    "name": "LÃƒÂ¸renskog",
+    "name": "Lørenskog",
     "stateCode": 2690
   },
   {
@@ -155570,7 +155570,7 @@ const cities = [
   },
   {
     "cityCode": 31186,
-    "name": "NÃƒÂ¦rsnes",
+    "name": "Nærsnes",
     "stateCode": 2693
   },
   {
@@ -155625,7 +155625,7 @@ const cities = [
   },
   {
     "cityCode": 31197,
-    "name": "HÃƒÂ¸ylandsbygd",
+    "name": "Høylandsbygd",
     "stateCode": 2696
   },
   {
@@ -155810,7 +155810,7 @@ const cities = [
   },
   {
     "cityCode": 31234,
-    "name": "TromsÃƒÂ¸",
+    "name": "Tromsø",
     "stateCode": 2709
   },
   {
@@ -155820,7 +155820,7 @@ const cities = [
   },
   {
     "cityCode": 31236,
-    "name": "HusÃƒÂ¸ysund",
+    "name": "Husøysund",
     "stateCode": 2711
   },
   {
@@ -155840,7 +155840,7 @@ const cities = [
   },
   {
     "cityCode": 31240,
-    "name": "TÃƒÂ¸nsberg",
+    "name": "Tønsberg",
     "stateCode": 2711
   },
   {
@@ -202901,7 +202901,7 @@ const cities = [
   },
   {
     "cityCode": 40674,
-    "name": "KadÃ„Â±koy",
+    "name": "Kadıkoy",
     "stateCode": 3703
   },
   {
@@ -202921,7 +202921,7 @@ const cities = [
   },
   {
     "cityCode": 40678,
-    "name": "TopkapÃ„Â±",
+    "name": "Topkapı",
     "stateCode": 3703
   },
   {
@@ -203511,7 +203511,7 @@ const cities = [
   },
   {
     "cityCode": 40796,
-    "name": "CayÃ„Â±rova",
+    "name": "Cayırova",
     "stateCode": 3716
   },
   {
@@ -203521,7 +203521,7 @@ const cities = [
   },
   {
     "cityCode": 40798,
-    "name": "DilovasÃ„Â±",
+    "name": "Dilovası",
     "stateCode": 3716
   },
   {

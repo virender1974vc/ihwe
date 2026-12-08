@@ -35,7 +35,7 @@ const requireAdmin = (req, res, next) => {
     if (!auth?.startsWith('Bearer ')) return res.status(401).json({ success: false, message: 'Unauthorized' });
     try {
         const decoded = jwt.verify(auth.split(' ')[1], require('../utils/jwtSecret').getJwtSecret());
-        const role = decoded.role?.toLowerCase().replace(/[â€“â€”]/g, '-').replace(/\s+/g, '-');
+        const role = decoded.role?.toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, '-');
         if (!['admin', 'super-admin', 'ihwe-super-administrator'].includes(role))
             return res.status(403).json({ success: false, message: 'Admin access only' });
         req.user = decoded;
