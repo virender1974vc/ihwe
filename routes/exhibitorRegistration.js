@@ -177,8 +177,17 @@ router.post('/:id/contact-photo', requireAdminAuth, kycUpload.single('contactPho
 });
 router.delete('/:id/kyc-doc/:field', requireAdminAuth, (req, res) => exhibitorRegistrationController.deleteKycDoc(req, res));
 router.post('/bulk-cleanup-docs', requireAdminAuth, (req, res) => exhibitorRegistrationController.cleanupAllKycDocs(req, res));
-router.post('/:id/special-docs', requireAdminAuth, kycUpload.single('file'), (req, res) => exhibitorRegistrationController.addSpecialDoc(req, res));
-router.delete('/:id/special-docs/:docId', requireAdminAuth, (req, res) => exhibitorRegistrationController.deleteSpecialDoc(req, res));
+const requireExhibitorOrAdmin = (req, res, next) => {
+    authMiddleware(req, res, () => {
+        if (req.user?.role === 'exhibitor' && String(req.user.id) !== String(req.params.id)) {
+            return res.status(403).json({ success: false, message: 'Not authorized for this registration' });
+        }
+        next();
+    });
+};
+
+router.post('/:id/special-docs', requireExhibitorOrAdmin, kycUpload.single('file'), (req, res) => exhibitorRegistrationController.addSpecialDoc(req, res));
+router.delete('/:id/special-docs/:docId', requireExhibitorOrAdmin, (req, res) => exhibitorRegistrationController.deleteSpecialDoc(req, res));
 router.post('/upload-receipt', requireAdminAuth, kycUpload.single('receipt'), (req, res) => {
     if (!req.file) {
         return res.status(400).json({ success: false, message: 'No file uploaded' });

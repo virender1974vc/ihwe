@@ -47,6 +47,6 @@ router.get('/admin/pending', authMiddleware, crmStaffMiddleware, clientDocumentC
 router.get('/:client_id', authMiddleware, clientDocumentController.getClientDocuments);
 router.patch('/:id/status', authMiddleware, crmStaffMiddleware, clientDocumentController.updateDocumentStatus);
 router.post('/:id/comment', authMiddleware, crmStaffMiddleware, clientDocumentController.addDocumentComment);
-router.delete('/:id', authMiddleware, crmStaffMiddleware, clientDocumentController.deleteClientDocument);
+router.delete('/:id', authMiddleware, clientDocumentController.deleteClientDocument);
 
 module.exports = router;

@@ -77,7 +77,10 @@ const upload = multer({ storage, fileFilter: createSafeFileFilter(ALLOWED_IMAGE_
 const contactUpload = multer({ storage: contactPhotoStorage, fileFilter: createSafeFileFilter(ALLOWED_IMAGE_EXTS), limits: DEFAULT_UPLOAD_LIMITS });
 const udyamCertUpload = multer({ storage: udyamCertStorage, fileFilter: createSafeFileFilter(ALLOWED_DOC_EXTS), limits: DEFAULT_UPLOAD_LIMITS });
 
-// Require authenticated CRM/admin staff for all company routes
+// Public minimal lookup used by invoice/print pages before CRM auth guard
+router.get("/lookup/:id", require("../controllers/companyController.js").lookupCompanyOrExhibitor);
+
+// Require authenticated CRM/admin staff for all other company routes
 router.use(authMiddleware, crmStaffMiddleware);
 
 // GET /api/companies — cached ONLY for dashboard calls (where it's heavy and unpaginated)
@@ -111,7 +114,6 @@ router.get("/filter-options", require("../controllers/companyController.js").get
 router.get("/converted", getConvertedCompanies);
 router.get("/booked", getBookedCompanies);
 router.get("/hot-leads", getHotLeadCompanies);
-router.get("/lookup/:id", require("../controllers/companyController.js").lookupCompanyOrExhibitor);
 router.get("/:id", getCompanyById);
 
 // Write routes — always clear cache so next GET reflects latest data
