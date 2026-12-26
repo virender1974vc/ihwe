@@ -10,7 +10,7 @@ const value = (...items) => {
 
 const getBuyerRegistrationAlertTemplate = data => renderAlert({
     title: 'New Buyer Registration Alert',
-    intro: 'A new Buyer Registration has been received for IHWE 2026. Please review the buyer profile and coordinate for the Buyer-Seller Meet.',
+    intro: `A new Buyer Registration has been received for ${getEventBrandingSync().shortTitle}. Please review the buyer profile and coordinate for the Buyer-Seller Meet.`,
     sectionTitle: 'Buyer Registration Details',
     rows: [
         ['Registration ID', data.registrationId],

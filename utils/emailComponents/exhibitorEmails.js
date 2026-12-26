@@ -5,7 +5,7 @@ const whatsapp = require('../whatsapp');
 
 async function sendRegistrationConfirmation(registration, pdfPath, rawPassword) {
         const loginUrl = `${(process.env.SITE_URL || 'http://localhost:8080').replace(/\/$/, '')}/exhibitor-login`;
-        let eventName = '9th Edition of International Health & Wellness Expo 2026 (IHWE Global Edition)';
+        let eventName = '${getEventBrandingSync().edition} Edition of International Health & Wellness Expo ${getEventBrandingSync().year} (IHWE Global Edition)';
         try {
             if (registration.eventId) {
                 const Event = require('../../models/Event');
@@ -95,7 +95,7 @@ async function sendRegistrationConfirmation(registration, pdfPath, rawPassword) 
             );
             bodyContent = bodyContent.replace(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi, (match, attributes, content) => {
                 const text = content.replace(/<[^>]+>/g, '').replace(/&amp;/gi, '&').trim();
-                const compactLine = /^(Dear\b|Greetings from\b|We are delighted\b|Thank you for choosing\b|Warm regards\b|Team IHWE 2026\b|Namo Gange Wellness Pvt\. Ltd\.?$)/i.test(text);
+                const compactLine = /^(Dear\b|Greetings from\b|We are delighted\b|Thank you for choosing\b|Warm regards\b|${getEventBrandingSync().teamName}\b|Namo Gange Wellness Pvt\. Ltd\.?$)/i.test(text);
                 if (!compactLine) return match;
                 const cleanAttributes = attributes.replace(/\s*style="[^"]*"/gi, '');
                 return `<p${cleanAttributes} style="margin:0 0 2px;line-height:1.25;">${content}</p>`;
@@ -105,7 +105,7 @@ async function sendRegistrationConfirmation(registration, pdfPath, rawPassword) 
             // Keep the About heading attached to its description. These styles
             // are inline because many email clients discard external CSS.
             bodyContent = bodyContent.replace(
-                /<(p|h[1-6])\b([^>]*)>((?:(?!<\/(?:p|h[1-6])>)[\s\S])*About IHWE 2026:(?:(?!<\/(?:p|h[1-6])>)[\s\S])*)<\/\1>\s*<p\b([^>]*)>([\s\S]*?)<\/p>/i,
+                /<(p|h[1-6])\b([^>]*)>((?:(?!<\/(?:p|h[1-6])>)[\s\S])*About ${getEventBrandingSync().shortTitle}:(?:(?!<\/(?:p|h[1-6])>)[\s\S])*)<\/\1>\s*<p\b([^>]*)>([\s\S]*?)<\/p>/i,
                 (_match, headingTag, headingAttributes, headingContent, descriptionAttributes, descriptionContent) => {
                     const cleanHeadingAttributes = headingAttributes.replace(/\s*style="[^"]*"/gi, '');
                     const cleanDescriptionAttributes = descriptionAttributes.replace(/\s*style="[^"]*"/gi, '');
@@ -146,7 +146,7 @@ async function sendRegistrationConfirmation(registration, pdfPath, rawPassword) 
                 // the combined row immediately below the About IHWE paragraph.
                 bodyContent = bodyContent.replace(dashboardMatch[0], '');
                 bodyContent = bodyContent.replace(bookingMatch[0], '');
-                const aboutSectionPattern = /(<(?:p|h[1-6])\b[^>]*>(?:(?!<\/(?:p|h[1-6])>)[\s\S])*About IHWE 2026:(?:(?!<\/(?:p|h[1-6])>)[\s\S])*<\/(?:p|h[1-6])>\s*<p\b[^>]*>[\s\S]*?<\/p>)/i;
+                const aboutSectionPattern = /(<(?:p|h[1-6])\b[^>]*>(?:(?!<\/(?:p|h[1-6])>)[\s\S])*About ${getEventBrandingSync().shortTitle}:(?:(?!<\/(?:p|h[1-6])>)[\s\S])*<\/(?:p|h[1-6])>\s*<p\b[^>]*>[\s\S]*?<\/p>)/i;
                 if (aboutSectionPattern.test(bodyContent)) {
                     bodyContent = bodyContent.replace(aboutSectionPattern, `$1${combinedDetails}`);
                 } else {
@@ -724,7 +724,7 @@ async function sendApprovalEmail(registration) {
                 contact1FirstName: registration.contact1.firstName,
                 name: contactPerson,
                 stall_no: registration.participation?.stallFor || 'N/A',
-                event_name: registration.eventId?.name || 'IHWE 2026',
+                event_name: registration.eventId?.name || `${getEventBrandingSync().shortTitle}`,
                 registrationId: registration.registrationId,
                 login_url: loginUrl,
                 username: registration.contact1.email,
@@ -752,7 +752,7 @@ async function sendConfirmationEmail(registration) {
             registrationId: registration.registrationId,
             stall_no: registration.participation?.stallFor || 'N/A',
             stall_type: registration.participation?.stallType || 'N/A',
-            event_name: registration.eventId?.name || 'IHWE 2026',
+            event_name: registration.eventId?.name || `${getEventBrandingSync().shortTitle}`,
             login_url: loginUrl,
             phone: registration.contact1.mobile
         };
@@ -776,7 +776,7 @@ async function sendRejectionEmail(registration) {
             contact1FirstName: registration.contact1.firstName,
             name: contactPerson,
             registrationId: registration.registrationId,
-            event_name: 'IHWE 2026',
+            event_name: `${getEventBrandingSync().shortTitle}`,
             phone: registration.contact1.mobile
         };
 

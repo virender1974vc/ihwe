@@ -173,7 +173,7 @@ const getResponsiveVisitorAlertTemplate = (data) => {
 <body>
     <div class="container">
         <div class="header">
-            <h1>New Visitor Registration Alert | IHWE 2026</h1>
+            <h1>New Visitor Registration Alert | ${getEventBrandingSync().shortTitle}</h1>
             <p>Reg ID: ${data.registrationId}</p>
         </div>
         <div class="content">
@@ -245,11 +245,11 @@ const getResponsiveVisitorAlertTemplate = (data) => {
             
             <p>Please ensure timely action and coordination to maintain seamless visitor management.</p>
             <p><strong>Best Regards,</strong><br>
-            Team IHWE 2026<br>
+            ${getEventBrandingSync().teamName}<br>
             Namo Gange Wellness Pvt. Ltd.</p>
         </div>
         <div class="footer">
-            <p>&copy; 2026 IHWE | Global Health Connect. All rights reserved.</p>
+            <p>${getEventBrandingSync().copyright}</p>
             <p>Namo Gange Wellness Pvt. Ltd.</p>
         </div>
     </div>

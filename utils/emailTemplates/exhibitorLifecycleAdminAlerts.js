@@ -52,7 +52,7 @@ const renderAlert = ({ title, intro, sectionTitle, rows, actions, note, tone = '
 <td valign="top" style="font-size:22px;line-height:28px;font-weight:800;color:#0b1934;text-transform:uppercase;">${escapeHtml(title)}</td>
 <td width="190" align="right" valign="top" style="width:190px;font-size:12px;line-height:18px;color:#344054;">This is an automated email.<br><span style="color:#b42318;">Please do not reply.</span></td>
 </tr></table>
-<div style="margin-top:6px;font-size:15px;line-height:21px;font-weight:700;color:#596579;">9th International Health &amp; Wellness Expo 2026 (IHWE &ndash; Global Edition)</div>
+<div style="margin-top:6px;font-size:15px;line-height:21px;font-weight:700;color:#596579;">${getEventBrandingSync().fullTitleHtml}</div>
 </td></tr>
 <tr><td style="padding:24px 28px 10px;">
 <p style="margin:0 0 12px;font-size:16px;line-height:23px;font-weight:700;">Dear Team,</p>
@@ -70,9 +70,9 @@ ${actions.map(action => `<tr><td style="padding:0 18px 10px;font-size:14px;line-
 </table></td></tr>
 <tr><td style="padding:20px 28px 24px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;background-color:#fff9e8;border:1px solid #efd89f;"><tr><td style="padding:14px 18px;font-size:14px;line-height:21px;color:#5e4700;"><strong>IMPORTANT NOTE:</strong> ${escapeHtml(note)}</td></tr></table>
-<p style="margin:20px 0 0;font-size:14px;line-height:21px;">Best Regards,<br><strong>Team IHWE 2026</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
+<p style="margin:20px 0 0;font-size:14px;line-height:21px;">Best Regards,<br><strong>${getEventBrandingSync().teamName}</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
 </td></tr>
-<tr><td align="center" style="padding:15px 20px;border-top:1px solid #d8dee8;font-size:12px;line-height:18px;color:#667085;">Alert generated on ${escapeHtml(stamp.date)} at ${escapeHtml(stamp.time)}<br>&copy; 2026 IHWE | Global Health Connect. All rights reserved.</td></tr>
+<tr><td align="center" style="padding:15px 20px;border-top:1px solid #d8dee8;font-size:12px;line-height:18px;color:#667085;">Alert generated on ${escapeHtml(stamp.date)} at ${escapeHtml(stamp.time)}<br>${getEventBrandingSync().copyright}</td></tr>
 </table></td></tr></table></body></html>`;
 };
 

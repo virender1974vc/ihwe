@@ -33,7 +33,7 @@ const getGeneralVisitorAdminAlertTemplate = (data) => {
                                 <tr>
                                     <td valign="top" style="padding:0;font-family:Arial,Helvetica,sans-serif;">
                                         <div style="margin:0;font-size:19px;line-height:25px;font-weight:800;color:#07162f;text-transform:uppercase;white-space:nowrap;">NEW GENERAL VISITOR REGISTRATION ALERT</div>
-                                        <div style="margin-top:8px;font-size:16px;line-height:22px;font-weight:700;color:#59657a;">9th International Health &amp; Wellness Expo 2026 (IHWE – Global Edition)</div>
+                                        <div style="margin-top:8px;font-size:16px;line-height:22px;font-weight:700;color:#59657a;">${getEventBrandingSync().fullTitleHtml}</div>
                                     </td>
                                     <td width="160" valign="top" align="right" style="width:160px;padding:2px 0 0 18px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:21px;color:#111827;">
                                         This is an automated email.<br><span style="color:#b42318;">Please do not reply.</span>
@@ -47,7 +47,7 @@ const getGeneralVisitorAdminAlertTemplate = (data) => {
                             <div style="margin:0 0 15px 0;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:24px;font-weight:700;color:#07162f;">Dear Team,</div>
                             <div style="margin:0 0 24px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;color:#111827;">
                                 This is to inform you that a new General Visitor has successfully registered for<br>
-                                <strong>9th International Health &amp; Wellness Expo 2026 (IHWE – Global Edition).</strong><br>
+                                <strong>${getEventBrandingSync().fullTitleHtml}.</strong><br>
                                 Please find the registration details below for your reference and necessary follow-up.
                             </div>
 
@@ -112,7 +112,7 @@ const getGeneralVisitorAdminAlertTemplate = (data) => {
                                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
                                             <tr>
                                                 <td width="45" valign="middle" style="width:45px;font-size:25px;line-height:25px;color:#0757b7;">&#9823;</td>
-                                                <td style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#07162f;"><strong>Team IHWE 2026</strong><br>Let's work together for a successful event!</td>
+                                                <td style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#07162f;"><strong>${getEventBrandingSync().teamName}</strong><br>Let's work together for a successful event!</td>
                                             </tr>
                                         </table>
                                     </td>
@@ -121,13 +121,13 @@ const getGeneralVisitorAdminAlertTemplate = (data) => {
 
                             <div style="margin-top:14px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;color:#111827;">
                                 Best Regards,<br>
-                                <strong style="font-size:16px;color:#0644a6;">Team IHWE 2026</strong><br>
+                                <strong style="font-size:16px;color:#0644a6;">${getEventBrandingSync().teamName}</strong><br>
                                 Namo Gange Wellness Pvt. Ltd.
                             </div>
                         </td>
                     </tr>
                     <tr>
-                        <td align="center" style="padding:13px 20px;border-top:1px solid #d8dde6;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#667085;">&copy; 2026 IHWE | Global Health Connect. All rights reserved.</td>
+                        <td align="center" style="padding:13px 20px;border-top:1px solid #d8dde6;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#667085;">${getEventBrandingSync().copyright}</td>
                     </tr>
                 </table>
                 <!--[if mso]></td></tr></table><![endif]-->

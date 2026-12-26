@@ -11,7 +11,7 @@ async function sendHealthCampAdminNotification(data) {
         }
 
         const registrationSource = data.created_by ? 'Portal' : 'Web';
-        const subject = `${registrationSource} | NEW HEALTH CAMP REGISTRATION | IHWE 2026 | Reg ID: ${data.registrationId || 'N/A'}`;
+        const subject = `${registrationSource} | NEW HEALTH CAMP REGISTRATION | ${getEventBrandingSync().shortTitle} | Reg ID: ${data.registrationId || 'N/A'}`;
 
         await this.sendEmail({
             to: recipientEmail,

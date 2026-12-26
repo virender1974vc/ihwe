@@ -3,6 +3,7 @@ const emailService = require("../utils/emailService");
 const whatsapp = require("../utils/whatsapp");
 const { logActivity } = require("../utils/logger");
 const { getServicePartnerRegistrationAdminAlertTemplate } = require("../utils/emailTemplates/servicePartnerRegistrationAdminAlert");
+const { getEventBrandingSync, getEventBranding } = require("../utils/eventBranding");
 
 class PartnerRegistrationController {
   /**
@@ -123,17 +124,18 @@ class PartnerRegistrationController {
    * Send confirmation Email and WhatsApp messages
    */
   async sendConfirmations(partner) {
+    const branding = await getEventBranding();
     const emailData = {
       fullName: partner.fullName,
       companyName: partner.companyName,
       registrationId: partner.registrationId,
-        eventName: saved.eventName || req.body.eventName || saved.registrationFor || req.body.registrationFor || 'IHWE 2026',
+        eventName: partner.eventName || partner.registrationFor || branding.shortTitle,
 };
 
     // Send Email to Partner
     await emailService.sendEmail({
       to: partner.email,
-      subject: `Service Partner Registration Received | IHWE 2026 | ${partner.registrationId}`,
+      subject: `Service Partner Registration Received | ${branding.shortTitle} | ${partner.registrationId}`,
       html: this.getEmailTemplate(emailData),
       profile: "DEFAULT",
     });
@@ -142,7 +144,7 @@ class PartnerRegistrationController {
     if (adminEmail) {
       await emailService.sendEmail({
         to: adminEmail,
-        subject: `NEW SERVICE PARTNER REGISTRATION ALERT | IHWE 2026 | ${partner.registrationId}`,
+        subject: `NEW SERVICE PARTNER REGISTRATION ALERT | ${branding.shortTitle} | ${partner.registrationId}`,
         html: getServicePartnerRegistrationAdminAlertTemplate(partner),
         profile: "CONTACT",
         logData: {
@@ -157,22 +159,23 @@ class PartnerRegistrationController {
     }
 
     // Send WhatsApp to Partner
-    const whatsappMsg = `Namo Gange Namaskar!\n\nDear ${partner.fullName},\n\nThank you for registering as an Official Service Partner for the *9th International Health & Wellness Expo 2026 (IHWE)* on behalf of *${partner.companyName}*.\n\n*Registration ID:* ${partner.registrationId}\n\nOur team will review your application details and get in touch with you soon.\n\nBest Regards,\nTeam IHWE\nNamo Gange Wellness Pvt. Ltd.`;
+    const whatsappMsg = `Namo Gange Namaskar!\n\nDear ${partner.fullName},\n\nThank you for registering as an Official Service Partner for the *${branding.fullTitle} (IHWE)* on behalf of *${partner.companyName}*.\n\n*Registration ID:* ${partner.registrationId}\n\nOur team will review your application details and get in touch with you soon.\n\nBest Regards,\nTeam IHWE\nNamo Gange Wellness Pvt. Ltd.`;
 
     await whatsapp.sendWhatsAppMessage(partner.mobile, whatsappMsg, "Partner Registration Confirmation");
   }
 
   getEmailTemplate(data) {
+    const branding = getEventBrandingSync(data);
     return `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; line-height: 1.6; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden;">
         <div style="background-color: #1a5c2a; padding: 20px; text-align: center; color: white;">
             <h1 style="margin: 0; font-size: 24px;">Official Partner Registration</h1>
-            <p style="margin: 5px 0 0; opacity: 0.8;">International Health & Wellness Expo 2026</p>
+            <p style="margin: 5px 0 0; opacity: 0.8;">International Health & Wellness Expo ${branding.year}</p>
         </div>
         <div style="padding: 30px;">
             <p>Dear <strong>${data.fullName}</strong>,</p>
             <p>Namo Gange Namaskar!</p>
-            <p>Thank you for registering as an Official Service Partner for the <strong>9th International Health & Wellness Expo 2026 (IHWE)</strong>.</p>
+            <p>Thank you for registering as an Official Service Partner for the <strong>${branding.fullTitle} (IHWE)</strong>.</p>
             
             <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #1a5c2a;">
                 <p style="margin: 0;"><strong>Registration ID:</strong> ${data.registrationId}</p>
@@ -184,10 +187,10 @@ class PartnerRegistrationController {
             <p>Should you have any questions in the meantime, please feel free to contact us at <a href="mailto:info@ihwe.in" style="color: #1a5c2a; text-decoration: none; font-weight: bold;">info@ihwe.in</a>.</p>
             
             <p style="margin-top: 30px;">Best Regards,</p>
-            <p><strong>Team IHWE 2026</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
+            <p><strong>${branding.teamName}</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
         </div>
         <div style="background-color: #f4f4f4; padding: 15px; text-align: center; font-size: 12px; color: #777;">
-            <p style="margin: 0;">&copy; 2026 IHWE. All Rights Reserved.</p>
+            <p style="margin: 0;">${branding.copyrightShort}</p>
         </div>
     </div>
     `;

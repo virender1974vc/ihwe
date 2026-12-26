@@ -26,7 +26,10 @@ const detailRow = (label, value) => `
     </tr>
 `;
 
+const { getEventBrandingSync, getEventBranding } = require('./eventBranding');
+
 const generatePassHTML = ({ passType, item, cid }) => {
+    const branding = getEventBrandingSync();
     const meta = PASS_META[passType] || { title: 'IHWE Pass', detailTitle: 'Pass Details', color: '#23471d' };
     const isVehicle = passType === 'vehicle';
     const detailRows = isVehicle
@@ -64,7 +67,7 @@ const generatePassHTML = ({ passType, item, cid }) => {
                     </tr>
                     <tr>
                         <td style="padding:24px 28px 18px;text-align:center;border-bottom:1px solid #edf1ee;">
-                            <div style="color:#23471d;font-size:12px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;">9th International Health &amp; Wellness Expo 2026</div>
+                            <div style="color:#23471d;font-size:12px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;">${branding.edition} International Health &amp; Wellness Expo ${branding.year}</div>
                             <h1 style="margin:8px 0 0;color:#172033;font-size:23px;line-height:30px;font-weight:700;">Your ${escapeHtml(meta.title)} is Approved</h1>
                         </td>
                     </tr>
@@ -113,7 +116,7 @@ const generatePassHTML = ({ passType, item, cid }) => {
                     <tr>
                         <td style="padding:20px 28px 24px;">
                             <p style="margin:0 0 14px;color:#334155;font-size:14px;line-height:22px;">
-                                We look forward to welcoming you to the <strong>9th International Health &amp; Wellness Expo (IHWE) 2026</strong> and hope you have a productive and enriching experience.
+                                We look forward to welcoming you to the <strong>${branding.edition} International Health &amp; Wellness Expo (IHWE) ${branding.year}</strong> and hope you have a productive and enriching experience.
                             </p>
                             <p style="margin:0 0 15px;color:#334155;font-size:14px;line-height:22px;">If you need assistance, our support team will be happy to help.</p>
                             <p style="margin:0;color:#334155;font-size:13px;line-height:21px;">
@@ -122,7 +125,7 @@ const generatePassHTML = ({ passType, item, cid }) => {
                             </p>
                             <p style="margin:20px 0 0;color:#172033;font-size:14px;line-height:21px;">
                                 Warm Regards,<br>
-                                <strong>Team IHWE 2026</strong><br>
+                                <strong>${branding.teamName}</strong><br>
                                 Namo Gange Wellness Pvt. Ltd.
                             </p>
                         </td>
@@ -130,7 +133,7 @@ const generatePassHTML = ({ passType, item, cid }) => {
                     <tr>
                         <td style="padding:14px 20px;background-color:#172033;text-align:center;">
                             <p style="margin:0 0 4px;color:#cbd5e1;font-size:10px;line-height:16px;">This is an automated email. Please do not reply to this message.</p>
-                            <p style="margin:0;color:#94a3b8;font-size:10px;line-height:16px;">&copy; 2026 IHWE. All Rights Reserved.</p>
+                            <p style="margin:0;color:#94a3b8;font-size:10px;line-height:16px;">${branding.copyrightShort}</p>
                         </td>
                     </tr>
                 </table>
@@ -143,6 +146,7 @@ const generatePassHTML = ({ passType, item, cid }) => {
 
 const sendPassNotifications = async (passRequest, exhibitorData) => {
     try {
+        const branding = await getEventBranding();
         const type = passRequest.passType;
         const meta = PASS_META[type] || { title: 'IHWE Pass' };
         const exhibitorEmail = exhibitorData.companyEmail || exhibitorData.contact1?.email;
@@ -171,7 +175,7 @@ const sendPassNotifications = async (passRequest, exhibitorData) => {
                     cid
                 }];
                 const emailHtml = generatePassHTML({ passType: type, item, cid });
-                const subject = `Approved: Your IHWE 2026 ${meta.title}`;
+                const subject = `Approved: Your ${branding.shortTitle} ${meta.title}`;
                 const targetEmail = item.email || exhibitorEmail;
 
                 if (targetEmail) {

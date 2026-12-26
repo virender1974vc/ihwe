@@ -14,6 +14,10 @@ const settingsSchema = new mongoose.Schema({
         type: String,
         default: ""
     },
+    favicon: {
+        type: String,
+        default: ""
+    },
     emails: [{
         email: String,
         forTopbar: { type: Boolean, default: false },

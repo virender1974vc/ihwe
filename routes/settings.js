@@ -31,6 +31,7 @@ const storage = multer.diskStorage({
         let prefix = 'asset';
         if (file.fieldname === 'logo') prefix = 'logo';
         else if (file.fieldname === 'emailLogo') prefix = 'email-logo';
+        else if (file.fieldname === 'favicon') prefix = 'favicon';
         else if (file.fieldname === 'exhibitorBrochurePdf') prefix = 'brochure';
         else if (file.fieldname === 'domesticRegistrationFormPdf') prefix = 'domestic-form';
         else if (file.fieldname === 'internationalRegistrationFormPdf') prefix = 'international-form';
@@ -67,6 +68,7 @@ router.post('/otp-blocks/unblock', verifyToken, (req, res) => settingsController
 router.put('/', verifyToken, upload.fields([
     { name: 'logo', maxCount: 1 },
     { name: 'emailLogo', maxCount: 1 },
+    { name: 'favicon', maxCount: 1 },
     { name: 'msmeLogo', maxCount: 1 },
     { name: 'msmeLogoFile', maxCount: 1 },
     { name: 'exhibitorBrochurePdf', maxCount: 1 },

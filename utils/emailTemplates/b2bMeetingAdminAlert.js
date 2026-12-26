@@ -5,7 +5,7 @@ const { formatList, getRegistrationTimestamp } = require('./visitorAdminTemplate
 
 const getB2BMeetingAdminAlertTemplate = data => renderAlert({
     title: 'New B2B Meeting Request Alert',
-    intro: 'A visitor has requested a B2B meeting for IHWE 2026. Please review the visitor profile and coordinate the required matchmaking follow-up.',
+    intro: `A visitor has requested a B2B meeting for ${getEventBrandingSync().shortTitle}. Please review the visitor profile and coordinate the required matchmaking follow-up.`,
     sectionTitle: 'B2B Meeting Request Details',
     rows: [
         ['Registration ID', data.registrationId],

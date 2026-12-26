@@ -7,6 +7,7 @@ const { AISENSY_CAMPAIGN_BY_FORM_TYPE, AISENSY_BANNER_BY_FORM_TYPE, COMMON_VISIT
 const { getCorporateVisitorAdminAlertTemplate } = require('../emailTemplates/corporateVisitorAdminAlert');
 const { getGeneralVisitorAdminAlertTemplate } = require('../emailTemplates/generalVisitorAdminAlert');
 const { getGeneralEnquiryAdminAlertTemplate } = require('../emailTemplates/generalEnquiryAdminAlert');
+const { getEventBrandingSync, getEventBranding } = require('../eventBranding');
 
 function ordinalDay(n) {
     const suffixes = ['th', 'st', 'nd', 'rd'];
@@ -80,12 +81,13 @@ async function getExhibitorTemplateData() {
 }
 
 function resolvePlaceholderValue(key, data) {
+    const branding = getEventBrandingSync(data);
     const aliases = {
-        'EVENT_SHORT_DATE': data._dbShortDate || '15-17 May 2026',
-        'EVENT_DATE': data._dbLongDate || '15th May to 17th May 2026',
-        'EVENT_VENUE': data._dbVenue || 'Hall Nos. 12, Pragati Maidan New Delhi – 110001, Delhi, India',
+        'EVENT_SHORT_DATE': data._dbShortDate || branding.eventDate,
+        'EVENT_DATE': data._dbLongDate || branding.eventDate,
+        'EVENT_VENUE': data._dbVenue || branding.venue,
         'TEAM_NAME': `Team ${data._dbShortName || 'IHWE'}`,
-        'EVENT_FULL_NAME': data._dbFullName || 'International Health & Wellness Expo 2026',
+        'EVENT_FULL_NAME': data._dbFullName || branding.fullTitle,
         'EVENT_SUBTITLE': data._dbSubtitle || 'Global Health Connect',
         'NAME': data.fullName || data.name || (data.firstName ? `${data.firstName} ${data.lastName || ''}`.trim() : ''),
         'REG_ID': data.registrationId || data.regId || data.REG_ID || 'N/A',
@@ -101,7 +103,7 @@ function resolvePlaceholderValue(key, data) {
         'LOGIN_URL': data.login_url || 'https://ihwe.in/exhibitor-login',
         'USERNAME': data.username || data.email || data.officialEmail || 'N/A',
         'PASSWORD': data.password || 'N/A',
-        'EVENT_NAME': data._dbFullName || data.event_name || data.eventName || 'IHWE 2026',
+        'EVENT_NAME': data._dbFullName || data.event_name || data.eventName || branding.shortTitle,
         'CONTACT_PERSON': data.contact_person || (data.contact1FirstName ? `${data.contact1FirstName} ${data.contact1LastName || ''}`.trim() : 'N/A'),
         'DESIGNATION': data.designation || 'N/A',
         'REGISTRATION_ID': data.registrationId || data.regId || 'N/A',
@@ -201,14 +203,15 @@ async function trySendAisensyForFormType(formType, mobile, template, data) {
     // The common_visiitor campaign is a fixed AiSensy template with 7 positional
     // slots (not the dynamic [[placeholder]] params used by other form types):
     // 1 name, 2 visitor type, 3 event name, 4 registration ID, 5 date, 6 venue, 7 team/short name.
+    const branding = await getEventBranding(data);
     const templateParams = COMMON_VISITOR_FORM_TYPES.includes(formType)
         ? [
             data.fullName || data.name || (data.firstName ? `${data.firstName} ${data.lastName || ''}`.trim() : '') || 'Visitor',
             data.visitorType || 'Visitor',
-            data._dbFullName || data.eventName || 'International Health & Wellness Expo 2026',
+            data._dbFullName || data.eventName || branding.fullTitle,
             data.registrationId || 'N/A',
-            data._dbShortDate || '15-17 May 2026',
-            data._dbVenue || 'Hall Nos. 12, Pragati Maidan New Delhi – 110001, Delhi, India',
+            data._dbShortDate || branding.eventDate,
+            data._dbVenue || branding.venue,
             data._dbShortName || 'IHWE'
         ]
         : this.extractPlaceholderParams(template.whatsappBody, data);
@@ -223,6 +226,7 @@ async function trySendAisensyForFormType(formType, mobile, template, data) {
 
 async function sendDynamicConfirmation({ to, formType, data, profile = 'DEFAULT', attachments = [], padding, notifyAdmin: shouldNotifyAdmin = true, whatsappOnly = false }) {
     try {
+        await getEventBranding(data);
         try {
             const EventModel = require('../../models/Event');
             const eventDocs = await EventModel.find({ status: 'active' });

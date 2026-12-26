@@ -139,7 +139,7 @@ const getSimpleVisitorAlertTemplate = (data) => {
             <p>Please ensure timely action and coordination to maintain seamless visitor management.</p>
             
             <p><strong>Best Regards,</strong><br>
-            Team IHWE 2026<br>
+            ${getEventBrandingSync().teamName}<br>
             Namo Gange Wellness Pvt. Ltd.</p>
         </div>
     </div>

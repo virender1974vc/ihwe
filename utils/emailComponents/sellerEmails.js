@@ -10,7 +10,7 @@ async function sendSellerAdminNotification(seller) {
             return false;
         }
 
-        const subject = `NEW SELLER REGISTRATION | IHWE 2026 | Reg ID: ${seller.registrationId || 'N/A'}`;
+        const subject = `NEW SELLER REGISTRATION | ${getEventBrandingSync().shortTitle} | Reg ID: ${seller.registrationId || 'N/A'}`;
 
         await this.sendEmail({
             to: recipientEmail,

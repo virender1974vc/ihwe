@@ -81,6 +81,9 @@ class SettingsController {
                 if (req.files.emailLogo) {
                     updateData.emailLogo = `/uploads/settings/${req.files.emailLogo[0].filename}`;
                 }
+                if (req.files.favicon) {
+                    updateData.favicon = `/uploads/settings/${req.files.favicon[0].filename}`;
+                }
                 if (req.files.exhibitorBrochurePdf) {
                     updateData.exhibitorBrochurePdf = `/uploads/settings/${req.files.exhibitorBrochurePdf[0].filename}`;
                 }

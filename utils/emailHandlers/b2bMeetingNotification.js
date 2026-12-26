@@ -10,7 +10,7 @@ async function sendB2BMeetingNotification(data) {
             return false;
         }
 
-        const subject = `NEW B2B MEETING REQUEST | IHWE 2026 | Reg ID: ${data.registrationId || 'N/A'}`;
+        const subject = `NEW B2B MEETING REQUEST | ${getEventBrandingSync().shortTitle} | Reg ID: ${data.registrationId || 'N/A'}`;
         const sent = await this.sendEmail({
             to: recipientEmail,
             subject,

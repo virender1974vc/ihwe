@@ -21,7 +21,7 @@
 //     const headerHtml = headerSrc
 //         ? `<tr>
 //                 <td style="padding:0;margin:0;line-height:0;font-size:0;background:#ffffff;">
-//                     <img src="${headerSrc}" alt="IHWE 2026"
+//                     <img src="${headerSrc}" alt="${branding.shortTitle}"
 //                         width="${maxWidth}"
 //                         style="display:block;width:100%;max-width:${maxWidth}px;height:auto;margin:0;padding:0;border:0;outline:none;text-decoration:none;" />
 //                 </td>
@@ -39,7 +39,7 @@
 //         : (!options.hideFallbackFooter
 //             ? `<tr>
 //                     <td style="padding:12px 18px;background:#0d2f78;color:#ffffff;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.35;">
-//                         Namo Gange Wellness Pvt. Ltd. &nbsp; | &nbsp; IHWE 2026
+//                         Namo Gange Wellness Pvt. Ltd. &nbsp; | &nbsp; ${branding.shortTitle}
 //                     </td>
 //                </tr>`
 //             : '');
@@ -50,7 +50,7 @@
 //     <meta charset="utf-8">
 //     <meta name="viewport" content="width=device-width,initial-scale=1">
 //     <meta name="x-apple-disable-message-reformatting">
-//     <title>IHWE 2026</title>
+//     <title>${branding.shortTitle}</title>
 //     <style>
 //         html,body{margin:0!important;padding:0!important;width:100%!important;background:#f4f6fb!important;}
 //         table{border-spacing:0!important;}
@@ -917,8 +917,10 @@
 const fs = require('fs');
 const path = require('path');
 const MessageTemplate = require('../models/MessageTemplate');
+const { getEventBrandingSync, toOrdinal } = require('./eventBranding');
 
 function emailShell(body = '', options = {}) {
+    const branding = getEventBrandingSync(options);
     const maxWidth = Number(options.maxWidth || 794);
     const padding = options.padding === undefined || options.padding === null
         ? 0
@@ -935,7 +937,7 @@ function emailShell(body = '', options = {}) {
     const headerHtml = headerSrc
         ? `<tr>
                 <td style="padding:0;margin:0;line-height:0;font-size:0;background:#ffffff;">
-                    <img src="${headerSrc}" alt="IHWE 2026"
+                    <img src="${headerSrc}" alt="${branding.shortTitle}"
                         width="${maxWidth}"
                         style="display:block;width:100%;max-width:${maxWidth}px;height:auto;margin:0;padding:0;border:0;outline:none;text-decoration:none;" />
                 </td>
@@ -953,7 +955,7 @@ function emailShell(body = '', options = {}) {
         : (!options.hideFallbackFooter
             ? `<tr>
                     <td style="padding:9.3px 14px;background:#0d2f78;color:#ffffff;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:7.8px;line-height:1.35;">
-                        Namo Gange Wellness Pvt. Ltd. &nbsp; | &nbsp; IHWE 2026
+                        Namo Gange Wellness Pvt. Ltd. &nbsp; | &nbsp; ${branding.shortTitle}
                     </td>
                </tr>`
             : '');
@@ -964,7 +966,7 @@ function emailShell(body = '', options = {}) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="x-apple-disable-message-reformatting">
-    <title>IHWE 2026</title>
+    <title>${branding.shortTitle}</title>
     <style>
         html,body{margin:0!important;padding:0!important;width:100%!important;background:#f4f6fb!important;}
         table{border-spacing:0!important;}
@@ -1451,7 +1453,7 @@ class EmailTemplateGenerator {
                 'event.name',
                 'eventId.name',
                 'eventTitle'
-            ], '9th International Health & Wellness Expo 2026 – Global Edition'),
+            ], getEventBrandingSync(data).fullTitleGlobal),
             proformaInvoiceNo: pickValue(data, [
                 'proformaInvoiceNo',
                 'proformaNo',
@@ -1533,26 +1535,31 @@ class EmailTemplateGenerator {
      */
     buildIHWEConfirmationBody(data = {}) {
         data = this.normalizeIHWEConfirmationData(data);
-        const eventName = data.eventName || '9th International Health & Wellness Expo 2026 – Global Edition';
+        const branding = getEventBrandingSync(data);
+        const confYearNum = parseInt(branding.year, 10);
+        const confOrd = toOrdinal(Number.isFinite(confYearNum) ? Math.max(1, 18 + (confYearNum - 2026)) : 19);
+        const confNum = confOrd.replace(/(st|nd|rd|th)$/i, '');
+        const confSuffix = (confOrd.match(/(st|nd|rd|th)$/i)?.[0] || 'th').toUpperCase();
+        const eventName = data.eventName || branding.fullTitleGlobal;
         const clientName = data.clientName || data.contactPerson || data.name || '[Client Name]';
         const companyName = data.companyName || data.exhibitorName || data.organizationName || '—';
 
         const installments = safeArray(data.installments, [
             {
                 label: '1st Installment (Paid)',
-                dueDate: data.firstInstallmentDate || data.paymentDate || '08 Aug 2026',
+                dueDate: data.firstInstallmentDate || data.paymentDate || `08 Aug ${branding.year}`,
                 amount: data.amountPaid || 40000,
                 status: 'PAID'
             },
             {
                 label: '2nd Installment',
-                dueDate: data.secondInstallmentDate || '20 Aug 2026',
+                dueDate: data.secondInstallmentDate || `20 Aug ${branding.year}`,
                 amount: data.secondInstallmentAmount || 38410,
                 status: 'PENDING'
             },
             {
                 label: '3rd Installment',
-                dueDate: data.thirdInstallmentDate || '05 Sep 2026',
+                dueDate: data.thirdInstallmentDate || `05 Sep ${branding.year}`,
                 amount: data.thirdInstallmentAmount || 38410,
                 status: 'PENDING'
             }
@@ -1621,7 +1628,7 @@ class EmailTemplateGenerator {
                         We sincerely thank you for your trust and continued association with us.
                     </p>
                     <p style="margin:0 0 6.2px 0;">
-                        IHWE 2026 is India’s most impactful health &amp; wellness platform, bringing together global exhibitors, healthcare professionals,
+                        ${branding.shortTitle} is India’s most impactful health &amp; wellness platform, bringing together global exhibitors, healthcare professionals,
                         industry leaders, buyers and thought leaders on one dynamic platform to collaborate, innovate and create lasting impact.
                     </p>
                     <p style="margin:0 0 6.2px 0;">
@@ -1629,7 +1636,7 @@ class EmailTemplateGenerator {
                         meaningful business connections, brand visibility and knowledge exchange.
                     </p>
                     <p style="margin:0 0 7px 0;font-weight:700;">
-                        We look forward to welcoming your esteemed organization to Pragati Maidan, New Delhi, from 21 – 23 August 2026.
+                        We look forward to welcoming your esteemed organization to ${esc(branding.venue)}, from ${esc(branding.eventDate)}.
                     </p>
                 </div>
             </div>
@@ -1755,10 +1762,10 @@ class EmailTemplateGenerator {
                                     <tr>
                                         <td valign="top">
                                             <div style="font-size:11.6px;font-weight:800;color:#5020b4;margin-bottom:1.6px;">
-                                                3.&nbsp;&nbsp;18<sup>TH</sup> INTEGRATED AROGYA SANGHOSHTHI
+                                                3.&nbsp;&nbsp;${confNum}<sup>${confSuffix}</sup> INTEGRATED AROGYA SANGHOSHTHI
                                             </div>
                                             <div style="font-size:7.8px;font-weight:700;color:#5020b4;margin-bottom:5.4px;">
-                                                21 – 23 August 2026 &nbsp; | &nbsp; Pragati Maidan
+                                                ${esc(branding.eventDate)} &nbsp; | &nbsp; Pragati Maidan
                                             </div>
                                             <div style="font-size:8.5px;line-height:1.42;color:#252c48;">
                                                 A three-day premier knowledge platform featuring 3 sessions per day and 30–45 renowned speakers including

@@ -92,7 +92,7 @@ async function sendAccessoryOrderEmail(registration, order, pdfPath) {
                             </table>
                             <p style="font-size:13px;font-weight:700;color:#23471d;margin:0 0 8px;">Items Ordered:</p>
                             ${itemTable}
-                            <p style="font-size:13px;color:#6b7280;margin:16px 0 0;">For any queries, please contact our team. Thank you for exhibiting with IHWE 2026!</p>
+                            <p style="font-size:13px;color:#6b7280;margin:16px 0 0;">For any queries, please contact our team. Thank you for exhibiting with ${getEventBrandingSync().shortTitle}!</p>
                         </td>
                     </tr>
                 `);

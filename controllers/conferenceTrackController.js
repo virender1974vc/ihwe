@@ -1,10 +1,23 @@
 const conferenceTrackService = require('../services/conferenceTrackService');
 const { logActivity } = require('../utils/logger');
+const { getEventBranding, getDayDateForNumber } = require('../utils/eventBranding');
 
 class ConferenceTrackController {
     async getAll(req, res) {
         try {
-            const data = await conferenceTrackService.getAll();
+            const [raw, branding] = await Promise.all([
+                conferenceTrackService.getAll(),
+                getEventBranding()
+            ]);
+            const data = (raw || []).map((track, idx) => {
+                const obj = typeof track.toObject === 'function' ? track.toObject() : { ...track };
+                const dayMatch = String(obj.day || '').match(/(\d+)/);
+                const dayNum = dayMatch ? parseInt(dayMatch[1], 10) : idx + 1;
+                if (!obj.date || /\b20\d{2}\b/.test(obj.date)) {
+                    obj.date = getDayDateForNumber(dayNum, branding, true);
+                }
+                return obj;
+            });
             res.json({ success: true, data });
         } catch (error) {
             res.status(500).json({ success: false, message: error.message });

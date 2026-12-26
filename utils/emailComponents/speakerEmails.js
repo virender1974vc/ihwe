@@ -10,7 +10,7 @@ async function sendSpeakerAdminNotification(data) {
             return false;
         }
 
-        const subject = `NEW SPEAKER NOMINATION | IHWE 2026 | ${data.fullName || data.name || 'New Speaker'}`;
+        const subject = `NEW SPEAKER NOMINATION | ${getEventBrandingSync().shortTitle} | ${data.fullName || data.name || 'New Speaker'}`;
 
         await this.sendEmail({
             to: recipientEmail,

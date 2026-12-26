@@ -2,6 +2,7 @@ const AdvisoryNomination = require('../models/AdvisoryNomination');
 const emailService = require('../utils/emailService');
 const whatsapp = require('../utils/whatsapp');
 const { logActivity } = require('../utils/logger');
+const { getEventBrandingSync, getEventBranding } = require('../utils/eventBranding');
 
 class AdvisoryNominationController {
     /**
@@ -70,19 +71,20 @@ class AdvisoryNominationController {
      */
     async sendConfirmations(nomination) {
         // 1. Email to Nominee (and/or Nominator)
+        const branding = await getEventBranding();
         const emailData = {
             fullName: nomination.fullName,
             registrationId: nomination.registrationId,
             designation: nomination.designation,
             organization: nomination.organization,
             nominatorName: nomination.nominatorName,
-            eventName: saved.eventName || req.body.eventName || saved.registrationFor || req.body.registrationFor || 'IHWE 2026',
+            eventName: saved.eventName || req.body.eventName || saved.registrationFor || req.body.registrationFor || branding.shortTitle,
         };
 
         // Send to Nominee
         await emailService.sendEmail({
             to: nomination.email,
-            subject: `Advisory Board Nomination Received | IHWE 2026 | ${nomination.registrationId}`,
+            subject: `Advisory Board Nomination Received | ${branding.shortTitle} | ${nomination.registrationId}`,
             html: this.getNomineeEmailTemplate(emailData),
             profile: 'DEFAULT'
         });
@@ -90,28 +92,29 @@ class AdvisoryNominationController {
         // Send to Nominator
         await emailService.sendEmail({
             to: nomination.nominatorEmail,
-            subject: `Nomination Submitted Successfully | Advisory Board | IHWE 2026`,
+            subject: `Nomination Submitted Successfully | Advisory Board | ${branding.shortTitle}`,
             html: this.getNominatorEmailTemplate(emailData),
             profile: 'DEFAULT'
         });
 
         // 2. WhatsApp to Nominee
-        const whatsappMsg = `Namo Gange Namaskar!\n\nDear ${nomination.fullName},\n\nWe are pleased to inform you that you have been nominated for the *Advisory Board* of the *9th International Health & Wellness Expo 2026 (IHWE)*.\n\n*Nomination ID:* ${nomination.registrationId}\n*Nominated By:* ${nomination.nominatorName}\n\nOur committee will review the nomination and get in touch with you soon.\n\nBest Regards,\nTeam IHWE\nNamo Gange Wellness Pvt. Ltd.`;
+        const whatsappMsg = `Namo Gange Namaskar!\n\nDear ${nomination.fullName},\n\nWe are pleased to inform you that you have been nominated for the *Advisory Board* of the *${branding.fullTitle} (IHWE)*.\n\n*Nomination ID:* ${nomination.registrationId}\n*Nominated By:* ${nomination.nominatorName}\n\nOur committee will review the nomination and get in touch with you soon.\n\nBest Regards,\nTeam IHWE\nNamo Gange Wellness Pvt. Ltd.`;
 
         await whatsapp.sendWhatsAppMessage(nomination.phone, whatsappMsg, 'Advisory Nomination Confirmation');
     }
 
     getNomineeEmailTemplate(data) {
+        const branding = getEventBrandingSync(data);
         return `
         <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; line-height: 1.6; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden;">
             <div style="background-color: #1a5c2a; padding: 20px; text-align: center; color: white;">
                 <h1 style="margin: 0; font-size: 24px;">Advisory Board Nomination</h1>
-                <p style="margin: 5px 0 0; opacity: 0.8;">International Health & Wellness Expo 2026</p>
+                <p style="margin: 5px 0 0; opacity: 0.8;">International Health & Wellness Expo ${branding.year}</p>
             </div>
             <div style="padding: 30px;">
                 <p>Dear <strong>${data.fullName}</strong>,</p>
                 <p>Namo Gange Namaskar!</p>
-                <p>We are honored to inform you that you have been nominated to join the <strong>Advisory Board</strong> of the <strong>9th International Health & Wellness Expo 2026 (IHWE)</strong>.</p>
+                <p>We are honored to inform you that you have been nominated to join the <strong>Advisory Board</strong> of the <strong>${branding.fullTitle} (IHWE)</strong>.</p>
                 
                 <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #1a5c2a;">
                     <p style="margin: 0;"><strong>Nomination ID:</strong> ${data.registrationId}</p>
@@ -125,25 +128,26 @@ class AdvisoryNominationController {
                 <p>Should you have any questions, please feel free to contact us at <a href="mailto:info@ihwe.in" style="color: #1a5c2a; text-decoration: none; font-weight: bold;">info@ihwe.in</a>.</p>
                 
                 <p style="margin-top: 30px;">Best Regards,</p>
-                <p><strong>Team IHWE 2026</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
+                <p><strong>${branding.teamName}</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
             </div>
             <div style="background-color: #f4f4f4; padding: 15px; text-align: center; font-size: 12px; color: #777;">
-                <p style="margin: 0;">&copy; 2026 IHWE. All Rights Reserved.</p>
+                <p style="margin: 0;">${branding.copyrightShort}</p>
             </div>
         </div>
         `;
     }
 
     getNominatorEmailTemplate(data) {
+        const branding = getEventBrandingSync(data);
         return `
         <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; line-height: 1.6; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden;">
             <div style="background-color: #1a5c2a; padding: 20px; text-align: center; color: white;">
                 <h1 style="margin: 0; font-size: 24px;">Nomination Submitted</h1>
-                <p style="margin: 5px 0 0; opacity: 0.8;">International Health & Wellness Expo 2026</p>
+                <p style="margin: 5px 0 0; opacity: 0.8;">International Health & Wellness Expo ${branding.year}</p>
             </div>
             <div style="padding: 30px;">
                 <p>Dear <strong>${data.nominatorName}</strong>,</p>
-                <p>Thank you for submitting a nomination for the <strong>IHWE 2026 Advisory Board</strong>.</p>
+                <p>Thank you for submitting a nomination for the <strong>${branding.shortTitle} Advisory Board</strong>.</p>
                 
                 <p>We have successfully received your nomination for <strong>${data.fullName}</strong> (${data.designation} at ${data.organization}).</p>
                 
@@ -154,10 +158,10 @@ class AdvisoryNominationController {
                 <p>Our committee will review the details provided. We appreciate your contribution in identifying exceptional leaders for our global platform.</p>
                 
                 <p style="margin-top: 30px;">Best Regards,</p>
-                <p><strong>Team IHWE 2026</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
+                <p><strong>${branding.teamName}</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
             </div>
             <div style="background-color: #f4f4f4; padding: 15px; text-align: center; font-size: 12px; color: #777;">
-                <p style="margin: 0;">&copy; 2026 IHWE. All Rights Reserved.</p>
+                <p style="margin: 0;">${branding.copyrightShort}</p>
             </div>
         </div>
         `;

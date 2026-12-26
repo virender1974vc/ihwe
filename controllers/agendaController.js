@@ -1,12 +1,29 @@
 const ConferenceAgenda = require("../models/ConferenceAgenda");
+const { getEventBranding, getDayDateForNumber } = require("../utils/eventBranding");
 
 // Get all agenda items
 exports.getAgendas = async (req, res) => {
   try {
-    const agendas = await ConferenceAgenda.find({ isActive: true }).sort({ order: 1, createdAt: 1 });
+    const [agendas, branding] = await Promise.all([
+      ConferenceAgenda.find({ isActive: true }).sort({ order: 1, createdAt: 1 }),
+      getEventBranding(),
+    ]);
+    const synced = agendas.map((item, idx) => {
+      const obj = typeof item.toObject === "function" ? item.toObject() : { ...item };
+      const dayMatch = String(obj.day || "").match(/(\d+)/);
+      const dayNum = dayMatch ? parseInt(dayMatch[1], 10) : idx + 1;
+      const dynamicDate = getDayDateForNumber(dayNum, branding, true);
+      if (obj.day && /\b20\d{2}\b/.test(obj.day)) {
+        obj.day = obj.day.replace(/\d{1,2}\s+[A-Za-z]+\s+20\d{2}/gi, dynamicDate).replace(/\b20\d{2}\b/g, branding.year);
+      }
+      if (obj.shortTitle && /\b20\d{2}\b/.test(obj.shortTitle)) {
+        obj.shortTitle = obj.shortTitle.replace(/\d{1,2}\s+[A-Za-z]+\s+20\d{2}/gi, dynamicDate).replace(/\b20\d{2}\b/g, branding.year);
+      }
+      return obj;
+    });
     res.status(200).json({
       success: true,
-      data: agendas,
+      data: synced,
     });
   } catch (error) {
     res.status(500).json({
