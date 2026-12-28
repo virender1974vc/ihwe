@@ -30,7 +30,12 @@ const proofStorage = multer.diskStorage({
     cb(null, `proof-${Date.now()}${path.extname(file.originalname)}`);
   },
 });
-const proofUpload = multer({ storage: proofStorage });
+const { createSafeFileFilter, ALLOWED_DOC_EXTS, DEFAULT_UPLOAD_LIMITS } = require("../utils/uploadFilters");
+const proofUpload = multer({
+  storage: proofStorage,
+  fileFilter: createSafeFileFilter(ALLOWED_DOC_EXTS),
+  limits: DEFAULT_UPLOAD_LIMITS,
+});
 
 router.post("/", proofUpload.single("paymentProof"), addPayment); // Create
 router.get("/", getAllPayments); // Read all

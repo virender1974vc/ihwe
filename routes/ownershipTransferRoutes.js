@@ -1,4 +1,4 @@
-const express = require("express");
+﻿const express = require("express");
 const router = express.Router();
 const jwt = require("jsonwebtoken");
 const Company = require("../models/Company");
@@ -12,7 +12,7 @@ const verifyToken = (req, res, next) => {
     if (!token) return res.status(401).json({ success: false, message: 'No token provided' });
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        const decoded = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         req.user = decoded;
         next();
     } catch (err) {

@@ -40,7 +40,7 @@ const verifyToken = (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        const decoded = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         req.user = decoded;
         next();
     } catch (err) {
@@ -114,14 +114,15 @@ router.get('/by-username/:username', async (req, res) => {
     try {
         const User = require('../models/User');
         const query = (req.params.username || '').trim();
+        const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         let user = await User.findOne({ username: query })
             .select('username fullName department designation email mobile altMobile role hodImage profileImage hodName hodMobile hodEmail hodDesignation reportingToName reportingToMobile reportingToEmail reportingToDesignation reportingToImage');
         if (!user) {
-            user = await User.findOne({ username: { $regex: new RegExp(`^${query}`, 'i') } })
+            user = await User.findOne({ username: { $regex: new RegExp(`^${escapedQuery}`, 'i') } })
                 .select('username fullName department designation email mobile altMobile role hodImage profileImage hodName hodMobile hodEmail hodDesignation reportingToName reportingToMobile reportingToEmail reportingToDesignation reportingToImage');
         }
         if (!user) {
-            user = await User.findOne({ fullName: { $regex: new RegExp(query, 'i') } })
+            user = await User.findOne({ fullName: { $regex: new RegExp(escapedQuery, 'i') } })
                 .select('username fullName department designation email mobile altMobile role hodImage profileImage hodName hodMobile hodEmail hodDesignation reportingToName reportingToMobile reportingToEmail reportingToDesignation reportingToImage');
         }
         if (!user) return res.status(404).json({ success: false, message: 'User not found' });

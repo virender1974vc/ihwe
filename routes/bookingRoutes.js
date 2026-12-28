@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const bookingController = require('../controllers/bookingController');
+const { authMiddleware, crmStaffMiddleware } = require('../middleware/authMiddleware');
+
+router.use(authMiddleware, crmStaffMiddleware);
 
 // All routes are typically protected in production, but following current app patterns
 router.get('/', bookingController.getAllBookings);

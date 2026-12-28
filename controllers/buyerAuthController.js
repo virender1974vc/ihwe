@@ -2,6 +2,7 @@ const BuyerRegistration = require('../models/BuyerRegistration');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 const emailService = require('../utils/emailService');
 
 class BuyerAuthController {
@@ -71,7 +72,7 @@ class BuyerAuthController {
 
             const token = jwt.sign(
                 { id: buyer._id, role: 'buyer', email: buyer.emailAddress, mobile: buyer.mobileNumber, name: buyer.companyName },
-                process.env.JWT_SECRET || 'fallback_secret_key',
+                getJwtSecret(),
                 { expiresIn: '7d' }
             );
 

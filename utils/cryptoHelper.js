@@ -1,7 +1,8 @@
 const crypto = require('crypto');
+const { getJwtSecret } = require('./jwtSecret');
 
 const ALGORITHM = 'aes-256-gcm';
-const SECRET = process.env.AI_SETTINGS_ENCRYPTION_KEY || process.env.JWT_SECRET || 'ihwe_secret_2026';
+const SECRET = process.env.AI_SETTINGS_ENCRYPTION_KEY || getJwtSecret();
 const KEY = crypto.createHash('sha256').update(SECRET).digest();
 function encrypt(plainText) {
     if (!plainText) return '';

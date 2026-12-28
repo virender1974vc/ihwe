@@ -11,7 +11,7 @@ async function sendAdvancePaymentConfirmation({ to, payment, docData, contact, e
         const paidAmount = Number(payment.amount_text || payment.f_amount || 0);
         const totalAmount = Number(docData?.finalAmount || 0);
         const proformaInvoiceNo = docData?.est_no || docData?.pi_no || docData?.invoice_no || '—';
-        const eventName = docData?.event_name || event?.name || '9th International Health & Wellness Expo 2026 – Global Edition';
+        const eventName = docData?.event_name || event?.name || `${getEventBrandingSync().fullTitleGlobal}`;
 
         const exhibitor = contact?.exhibitor || {};
         const participation = exhibitor.participation || {};
@@ -101,7 +101,7 @@ async function sendAdvancePaymentConfirmation({ to, payment, docData, contact, e
         };
 
         const { subject, html, attachments } = emailTemplateGenerator.generateIHWEConfirmation({
-            subject: `PAYMENT RECEIVED — ${proformaInvoiceNo} | ${data.companyName || 'IHWE 2026'}`,
+            subject: `PAYMENT RECEIVED — ${proformaInvoiceNo} | ${data.companyName || `${getEventBrandingSync().shortTitle}`}`,
             data,
             template: {}
         });

@@ -39,37 +39,37 @@ class VerifyService {
         let contextDescription = 'registering';
         let dashboardText = `${shortName} Portal`;
         let contextGreeting = 'User';
-        
+
         if (context === 'BUYER' || context.includes('buyer')) {
             contextTitle = 'Buyer Registration';
             contextDescription = 'registering as a Buyer';
-            dashboardText = `${ shortName } Buyer Dashboard`;
+            dashboardText = `${shortName} Buyer Dashboard`;
             contextGreeting = 'Buyer';
         } else if (context === 'EXHIBITOR' || context.includes('exhibitor')) {
             contextTitle = 'Exhibitor Registration';
             contextDescription = 'registering as an Exhibitor';
-            dashboardText = `${ shortName } Exhibitor Dashboard`;
+            dashboardText = `${shortName} Exhibitor Dashboard`;
             contextGreeting = 'Exhibitor';
         } else if (context === 'VISITOR' || context.includes('visitor')) {
             contextTitle = 'Visitor Registration';
             contextDescription = 'registering as a Visitor';
             dashboardText = `${shortName} Visitor Portal`;
-        contextGreeting = 'Visitor';
-    } else if(context === 'CONTACT' || context.includes('contact')) {
-    contextTitle = 'Contact Enquiry';
-    contextDescription = 'submitting an enquiry';
-    dashboardText = `${shortName} Contact Desk`;
+            contextGreeting = 'Visitor';
+        } else if (context === 'CONTACT' || context.includes('contact')) {
+            contextTitle = 'Contact Enquiry';
+            contextDescription = 'submitting an enquiry';
+            dashboardText = `${shortName} Contact Desk`;
             contextGreeting = 'Visitor';
         } else if (context === 'SPEAKER' || context.includes('speaker')) {
             contextTitle = 'Speaker Registration';
             contextDescription = 'registering as a Speaker';
             dashboardText = `${shortName} Speaker Portal`;
-    contextGreeting = 'Speaker';
-}
+            contextGreeting = 'Speaker';
+        }
 
         const subject = `${shortName} ${contextTitle} - Email Verification OTP`;
 
-const html = `
+        const html = `
             <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
             <html xmlns="http://www.w3.org/1999/xhtml">
             <head>
@@ -167,49 +167,50 @@ const html = `
             </html>
         `;
 
-const logData = { message: `OTP for ${contextTitle}` };
-const sent = await emailService.sendEmail({ to: email, subject, html, profile: context, logData });
-return { success: sent };
+        const logData = { message: `OTP for ${contextTitle}` };
+        const sent = await emailService.sendEmail({ to: email, subject, html, profile: context, logData });
+        return { success: sent };
     }
 
     /**
      * Verify OTP for email.
      */
     async verifyEmailOtp(email, otp) {
-    const record = await Otp.findOne({ identifier: email, otp, type: 'email' });
-    if (record) {
-        await record.deleteOne();
-        return true;
+        const record = await Otp.findOne({ identifier: email, otp, type: 'email' });
+        if (record) {
+            await record.deleteOne();
+            return true;
+        }
+        return false;
     }
-    return false;
-}
 
     /**
      * Send OTP to phone via WhatsApp.
      */
     async sendPhoneOtp(phone, context = 'CONTACT', name = null, eventName = 'IHWE 2026') {
-    const otp = this.generateOTP();
+        const otp = this.generateOTP();
 
-    await Otp.findOneAndUpdate(
-        { identifier: phone, type: 'phone' },
-        { otp, createdAt: new Date() },
-        { upsert: true, returnDocument: 'after' }
-    );
+        await Otp.findOneAndUpdate(
+            { identifier: phone, type: 'phone' },
+            { otp, createdAt: new Date() },
+            { upsert: true, returnDocument: 'after' }
+        );
+        console.log("Phone OTP sent successfully to", phone, otp);
 
-    return await sendWhatsAppOTP(phone, otp, context, name, eventName);
-}
+        return await sendWhatsAppOTP(phone, otp, context, name, eventName);
+    }
 
     /**
      * Verify OTP for phone.
      */
     async verifyPhoneOtp(phone, otp) {
-    const record = await Otp.findOne({ identifier: phone, otp, type: 'phone' });
-    if (record) {
-        await record.deleteOne();
-        return true;
+        const record = await Otp.findOne({ identifier: phone, otp, type: 'phone' });
+        if (record) {
+            await record.deleteOne();
+            return true;
+        }
+        return false;
     }
-    return false;
-}
 }
 
 module.exports = new VerifyService();

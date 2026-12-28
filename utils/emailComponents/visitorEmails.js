@@ -72,11 +72,11 @@ async function sendVisitorConfirmationOnly(data, formType, whatsappOnly = false)
         const QR_TOKEN = '__QR_CODE_PLACEHOLDER__';
         let rawBody = template.emailBody.replace(/\[\[QR_CODE\]\]/g, QR_TOKEN);
         let bodyContent = this.applyPlaceholders(rawBody, data);
-        
+
         const isBOE = data.eventName && data.eventName.includes('BOE');
         if (isBOE) {
-            bodyContent = bodyContent.replace(/9th Edition of International Health &amp; Wellness Expo 2026/g, 'Bharat Organic Expo');
-            bodyContent = bodyContent.replace(/9th Edition of International Health & Wellness Expo 2026/g, 'Bharat Organic Expo');
+            bodyContent = bodyContent.replace(/${getEventBrandingSync().edition} Edition of International Health &amp; Wellness Expo ${getEventBrandingSync().year}/g, 'Bharat Organic Expo');
+            bodyContent = bodyContent.replace(/${getEventBrandingSync().edition} Edition of International Health & Wellness Expo ${getEventBrandingSync().year}/g, 'Bharat Organic Expo');
             bodyContent = bodyContent.replace(/\(IHWE &ndash; Global Edition\)/g, '(Organic Expo | BOE 2027)');
             bodyContent = bodyContent.replace(/\(IHWE – Global Edition\)/g, '(Organic Expo | BOE 2027)');
             bodyContent = bodyContent.replace(/Team IHWE/g, 'Team BOE');
@@ -96,10 +96,10 @@ async function sendVisitorConfirmationOnly(data, formType, whatsappOnly = false)
             } catch (e) { return null; }
         };
         let headerImgPath = template.headerImage;
-          if (isBOE) {
-              headerImgPath = 'public/assets/emails/boe_header.png';
-          }
-          const headerBuf = getImageBuffer(headerImgPath);
+        if (isBOE) {
+            headerImgPath = 'public/assets/emails/boe_header.png';
+        }
+        const headerBuf = getImageBuffer(headerImgPath);
         const footerBuf = getImageBuffer(template.footerImage);
         const smallLogoBuf = getImageBuffer(template.smallLogo);
 

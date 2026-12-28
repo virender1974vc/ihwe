@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const paymentDelayController = require('../controllers/paymentDelayController');
 const jwt = require('jsonwebtoken');
@@ -9,7 +9,7 @@ const requireAdminAuth = (req, res, next) => {
     if (!auth || !auth.startsWith('Bearer '))
         return res.status(401).json({ success: false, message: 'Unauthorized' });
     try {
-        const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET || 'fallback_secret_key');
+        const decoded = jwt.verify(auth.split(' ')[1], require('../utils/jwtSecret').getJwtSecret());
         if (decoded.role === 'exhibitor')
             return res.status(403).json({ success: false, message: 'Exhibitor access not allowed' });
         req.user = decoded;

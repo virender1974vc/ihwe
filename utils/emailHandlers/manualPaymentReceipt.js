@@ -15,7 +15,7 @@ async function sendManualPaymentReceipt(email, data) {
                 <div style="background-color: #ffffff; padding: 30px; border-radius: 8px; font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #eaeaea;">
                     <h2 style="color: #194090; margin-top: 0; text-align: center; border-bottom: 2px solid #f0f4fa; padding-bottom: 15px;">Payment Received ✅</h2>
                     <p style="color: #333333; font-size: 16px;">Dear <strong>${data.name}</strong>,</p>
-                    <p style="color: #555555; font-size: 15px; line-height: 1.6;">Thank you for your payment! We have successfully received your payment for the 9th India Health & Wellness Expo (IHWE).</p>
+                    <p style="color: #555555; font-size: 15px; line-height: 1.6;">Thank you for your payment! We have successfully received your payment for the ${getEventBrandingSync().edition} India Health & Wellness Expo (IHWE).</p>
                     
                     <div style="background-color: #f8fbff; border: 1px solid #d4e4fc; border-radius: 6px; padding: 20px; margin: 25px 0;">
                         <h3 style="color: #194090; margin-top: 0; margin-bottom: 15px; font-size: 16px;">Payment Details:</h3>
@@ -44,14 +44,14 @@ async function sendManualPaymentReceipt(email, data) {
                     
                     <hr style="border: 0; border-top: 1px solid #eaeaea; margin: 25px 0;" />
                     <p style="color: #888888; font-size: 13px; margin: 0;">Warm Regards,</p>
-                    <p style="color: #194090; font-size: 14px; font-weight: bold; margin: 5px 0 0 0;">Team 9th IHWE</p>
+                    <p style="color: #194090; font-size: 14px; font-weight: bold; margin: 5px 0 0 0;">Team ${getEventBrandingSync().edition} IHWE</p>
                     <p style="color: #888888; font-size: 12px; margin: 2px 0 0 0;">India Health & Wellness Expo</p>
                 </div>
             `;
 
             return await this.sendEmail({
                 to: email,
-                subject: "Payment Received ✅ - 9th IHWE",
+                subject: `Payment Received ✅ - ${getEventBrandingSync().edition} IHWE`,
                 html,
                 profile: 'EXHIBITOR',
                 attachments

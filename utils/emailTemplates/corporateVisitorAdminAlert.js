@@ -33,7 +33,7 @@ const getCorporateVisitorAdminAlertTemplate = (data) => {
                                 <tr>
                                     <td valign="top" style="padding:0;font-family:Arial,Helvetica,sans-serif;">
                                         <div style="margin:0;font-size:19px;line-height:25px;font-weight:800;color:#07162f;text-transform:uppercase;white-space:nowrap;">NEW CORPORATE VISITOR REGISTRATION ALERT</div>
-                                        <div style="margin-top:8px;font-size:16px;line-height:22px;font-weight:700;color:#59657a;">9th International Health &amp; Wellness Expo 2026 (IHWE – Global Edition)</div>
+                                        <div style="margin-top:8px;font-size:16px;line-height:22px;font-weight:700;color:#59657a;">${getEventBrandingSync().fullTitleHtml}</div>
                                     </td>
                                     <td width="175" valign="top" align="right" style="width:175px;padding:2px 0 0 18px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:21px;color:#111827;">
                                         This is an automated email.<br>Please do not reply.
@@ -47,7 +47,7 @@ const getCorporateVisitorAdminAlertTemplate = (data) => {
                             <div style="margin:0 0 10px 0;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:24px;font-weight:700;color:#07162f;">Dear Team,</div>
                             <div style="margin:0 0 22px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;color:#111827;">
                                 This is to inform you that a new Corporate Visitor has successfully registered for<br>
-                                <strong>9th International Health &amp; Wellness Expo 2026 (IHWE – Global Edition).</strong><br>
+                                <strong>${getEventBrandingSync().fullTitleHtml}.</strong><br>
                                 Please find the registration details below for your reference and necessary follow-up.
                             </div>
 
@@ -103,13 +103,13 @@ const getCorporateVisitorAdminAlertTemplate = (data) => {
 
                             <div style="margin-top:18px;padding-top:10px;border-top:1px solid #d8dde6;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;color:#111827;">
                                 Best Regards,<br>
-                                <strong style="font-size:16px;color:#07162f;">Team IHWE 2026</strong><br>
+                                <strong style="font-size:16px;color:#07162f;">${getEventBrandingSync().teamName}</strong><br>
                                 Namo Gange Wellness Pvt. Ltd.
                             </div>
                         </td>
                     </tr>
                     <tr>
-                        <td align="center" style="padding:15px 20px;border-top:1px solid #d8dde6;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#667085;">&copy; 2026 IHWE | Global Health Connect. All rights reserved.</td>
+                        <td align="center" style="padding:15px 20px;border-top:1px solid #d8dde6;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#667085;">${getEventBrandingSync().copyright}</td>
                     </tr>
                 </table>
                 <!--[if mso]></td></tr></table><![endif]-->

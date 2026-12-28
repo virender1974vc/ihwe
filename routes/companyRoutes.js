@@ -3,6 +3,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const uploadMiddleware = require("../middlewares/upload.js");
+const { authMiddleware, crmStaffMiddleware } = require("../middleware/authMiddleware");
 const {
   addCompany,
   getCompanies,
@@ -71,9 +72,16 @@ const udyamCertStorage = multer.diskStorage({
   }
 });
 
-const upload = multer({ storage });
-const contactUpload = multer({ storage: contactPhotoStorage });
-const udyamCertUpload = multer({ storage: udyamCertStorage });
+const { createSafeFileFilter, ALLOWED_IMAGE_EXTS, ALLOWED_DOC_EXTS, DEFAULT_UPLOAD_LIMITS } = require("../utils/uploadFilters");
+const upload = multer({ storage, fileFilter: createSafeFileFilter(ALLOWED_IMAGE_EXTS), limits: DEFAULT_UPLOAD_LIMITS });
+const contactUpload = multer({ storage: contactPhotoStorage, fileFilter: createSafeFileFilter(ALLOWED_IMAGE_EXTS), limits: DEFAULT_UPLOAD_LIMITS });
+const udyamCertUpload = multer({ storage: udyamCertStorage, fileFilter: createSafeFileFilter(ALLOWED_DOC_EXTS), limits: DEFAULT_UPLOAD_LIMITS });
+
+// Public minimal lookup used by invoice/print pages before CRM auth guard
+router.get("/lookup/:id", require("../controllers/companyController.js").lookupCompanyOrExhibitor);
+
+// Require authenticated CRM/admin staff for all other company routes
+router.use(authMiddleware, crmStaffMiddleware);
 
 // GET /api/companies — cached ONLY for dashboard calls (where it's heavy and unpaginated)
 router.get("/", async (req, res) => {
@@ -106,7 +114,6 @@ router.get("/filter-options", require("../controllers/companyController.js").get
 router.get("/converted", getConvertedCompanies);
 router.get("/booked", getBookedCompanies);
 router.get("/hot-leads", getHotLeadCompanies);
-router.get("/lookup/:id", require("../controllers/companyController.js").lookupCompanyOrExhibitor);
 router.get("/:id", getCompanyById);
 
 // Write routes — always clear cache so next GET reflects latest data

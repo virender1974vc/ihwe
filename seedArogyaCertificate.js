@@ -1,10 +1,10 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const ArogyaCertificateConfig = require('./models/arogyaCertificateConfig');
 
 dotenv.config();
 
-const DB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/ihwe_db";
+const DB_URI = process.env.MONGODB_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
 
 const seedData = {
     supportedByText: "SUPPORTED BY:",

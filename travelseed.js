@@ -1,10 +1,10 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const TravelPartner = require('./models/TravelPartner');
 require('dotenv').config();
 
 const seedTravelPartner = async () => {
     try {
-        const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || "mongodb://localhost:27017/ihwe";
+        const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
         await mongoose.connect(uri);
         console.log('Connected to MongoDB for Travel Partner seed');
 

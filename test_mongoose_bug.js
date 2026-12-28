@@ -1,10 +1,10 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const HotelStayPartner = require('./models/HotelStayPartner');
 require('dotenv').config();
 
 async function run() {
   try {
-    const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || "mongodb://localhost:27017/ihwe";
+    const uri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
     console.log('Connecting to', uri);
     await mongoose.connect(uri);
     console.log('Connected');

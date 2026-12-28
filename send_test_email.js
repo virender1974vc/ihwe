@@ -1,9 +1,9 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const path = require('path');
 
 require('dotenv').config();
 
-const mongoUri = process.env.MONGO_URI_MAIN || 'mongodb://127.0.0.1:27017/ihwe';
+const mongoUri = process.env.MONGO_URI_MAIN || (process.env.MONGO_URI || process.env.MONGODB_URI);
 
 mongoose.connect(mongoUri)
     .then(async () => {

@@ -3,8 +3,9 @@ const CrmUser = require("../models/CrmUser");
 const generateToken = require("../utils/generateToken");
 const { generateOtp, sendOtpWhatsapp } = require("../utils/otpService");
 const emailService = require("../utils/emailService");
+const { getJwtSecret } = require("../utils/jwtSecret");
 
-const JWT_SECRET = process.env.JWT_SECRET || "your_secret_key";
+const JWT_SECRET = getJwtSecret();
 const loginWithPassword = async (req, res) => {
   try {
     const { user_name, user_mobile, user_password } = req.body;

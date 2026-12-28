@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const fs = require('fs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
@@ -13,7 +13,7 @@ const verifyToken = (req, res, next) => {
   if (!token) return res.status(401).json({ success: false, message: 'No token provided' });
 
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+    req.user = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
     next();
   } catch {
     res.status(401).json({ success: false, message: 'Token expired or invalid' });

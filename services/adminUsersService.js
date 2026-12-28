@@ -4,6 +4,7 @@ const Department = require('../models/Department');
 const Designation = require('../models/Designation');
 const ActivityLog = require('../models/activity/activityLogModel');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 const cleanString = (value) => (typeof value === 'string' ? value.trim() : '');
 const cleanOptionalImage = (value) => (typeof value === 'string' ? value : '');
@@ -227,7 +228,7 @@ class AdminUsersService {
 
         const verifyContactProof = (token, identifier, type) => {
             try {
-                const proof = jwt.verify(token || '', process.env.JWT_SECRET || 'ihwe_secret_2026');
+                const proof = jwt.verify(token || '', getJwtSecret());
                 return proof.purpose === 'official-contact-verification'
                     && proof.type === type
                     && proof.identifier === identifier;

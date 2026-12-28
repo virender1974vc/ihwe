@@ -5,6 +5,7 @@ const VisitorOTP = require("../../models/visitor/VisitorOTPModel");
 const emailService = require("../../utils/emailService");
 const whatsapp = require("../../utils/whatsapp");
 const jwt = require("jsonwebtoken");
+const { getJwtSecret } = require("../../utils/jwtSecret");
 
 // Generate 6-digit OTP
 const generateOTP = () => Math.floor(100000 + Math.random() * 900000).toString();
@@ -107,7 +108,7 @@ const verifyVisitorOtp = async (req, res) => {
     // Generate Temporary JWT for Badge Access
     const token = jwt.sign(
       { id: visitor._id, type: otpRecord.visitorType },
-      process.env.JWT_SECRET || 'ihwe_secret_2026',
+      getJwtSecret(),
       { expiresIn: '1h' }
     );
 

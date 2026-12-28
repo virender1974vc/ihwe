@@ -1,8 +1,10 @@
 'use strict';
 
 const fs = require('fs');
+const { getEventBrandingSync } = require('../eventBranding');
 
 const emailShell = (body, options = {}) => {
+            const branding = getEventBrandingSync(options);
             const { headerCid, footerCid, headerImage, footerImage, padding, hideFallbackFooter, compactFooter } = options;
 
 
@@ -39,8 +41,8 @@ const emailShell = (body, options = {}) => {
                         <v:textbox inset="0,0,0,0">
                         <![endif]-->
                         <div>
-                            <h1 style="margin:0; padding:0; font-size: 18px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #ffffff; font-weight: 600; text-align: center; line-height: 1.1;">9th International Health & Wellness Expo</h1>
-                            <p style="margin:3px 0 0; padding:0; font-size: 12px; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; line-height: 1.1; opacity: 0.9;">Global Health Connect | IHWE 2026</p>
+                            <h1 style="margin:0; padding:0; font-size: 18px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #ffffff; font-weight: 600; text-align: center; line-height: 1.1;">${branding.edition} International Health & Wellness Expo</h1>
+                            <p style="margin:3px 0 0; padding:0; font-size: 12px; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; line-height: 1.1; opacity: 0.9;">Global Health Connect | ${branding.shortTitle}</p>
                         </div>
                         <!--[if gte mso 9]>
                         </v:textbox>
@@ -59,7 +61,7 @@ const emailShell = (body, options = {}) => {
                     ? ''
                     : `<tr>
                     <td class="email-footer${compactFooter ? ' email-footer-compact' : ''}" bgcolor="${compactFooter ? '#23471d' : '#f9fafb'}" align="center" style="background-color: ${compactFooter ? '#23471d' : '#f9fafb'} !important; padding: ${compactFooter ? '8px 12px' : '20px'}; border-top: 1px solid ${compactFooter ? '#183515' : '#e5e7eb'}; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
-                        <p style="margin:0; font-size: ${compactFooter ? '10px' : '13px'}; color: ${compactFooter ? '#ffffff' : '#6b7280'}; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: ${compactFooter ? '1.2' : '1.4'}; font-weight:${compactFooter ? '600' : '400'};">&copy; 2026 IHWE. All Rights Reserved.</p>
+                        <p style="margin:0; font-size: ${compactFooter ? '10px' : '13px'}; color: ${compactFooter ? '#ffffff' : '#6b7280'}; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: ${compactFooter ? '1.2' : '1.4'}; font-weight:${compactFooter ? '600' : '400'};">${branding.copyrightShort}</p>
                         <p style="margin:${compactFooter ? '1px' : '3px'} 0 0; font-size: ${compactFooter ? '9px' : '12px'}; color: ${compactFooter ? '#d9e7d5' : '#9ca3af'}; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: ${compactFooter ? '1.2' : '1.4'};">Powered by Namo Gange Wellness Pvt. Ltd.</p>
                     </td>
                    </tr>`);

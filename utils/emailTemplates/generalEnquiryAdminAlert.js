@@ -41,7 +41,7 @@ const getGeneralEnquiryAdminAlertTemplate = (data) => {
                                 <tr>
                                     <td valign="top" style="padding:0;font-family:Arial,Helvetica,sans-serif;">
                                         <div style="margin:0;font-size:20px;line-height:25px;font-weight:800;color:#07162f;text-transform:uppercase;white-space:nowrap;">NEW GENERAL ENQUIRY ALERT</div>
-                                        <div style="margin-top:8px;font-size:16px;line-height:22px;font-weight:700;color:#59657a;">9th International Health &amp; Wellness Expo 2026 (IHWE &ndash; Global Edition)</div>
+                                        <div style="margin-top:8px;font-size:16px;line-height:22px;font-weight:700;color:#59657a;">${getEventBrandingSync().fullTitleHtml}</div>
                                     </td>
                                     <td width="160" valign="top" align="right" style="width:160px;padding:2px 0 0 18px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:21px;color:#111827;">
                                         This is an automated email.<br><span style="color:#b42318;">Please do not reply.</span>
@@ -110,13 +110,13 @@ const getGeneralEnquiryAdminAlertTemplate = (data) => {
 
                             <div style="margin-top:20px;padding-top:13px;border-top:1px solid #d8dde6;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;color:#111827;">
                                 Best Regards,<br>
-                                <strong style="font-size:16px;color:#0644a6;">Team IHWE 2026</strong><br>
+                                <strong style="font-size:16px;color:#0644a6;">${getEventBrandingSync().teamName}</strong><br>
                                 Namo Gange Wellness Pvt. Ltd.
                             </div>
                         </td>
                     </tr>
                     <tr>
-                        <td align="center" style="padding:13px 20px;border-top:1px solid #d8dde6;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#667085;">&copy; 2026 IHWE | Global Health Connect. All rights reserved.</td>
+                        <td align="center" style="padding:13px 20px;border-top:1px solid #d8dde6;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#667085;">${getEventBrandingSync().copyright}</td>
                     </tr>
                 </table>
                 <!--[if mso]></td></tr></table><![endif]-->

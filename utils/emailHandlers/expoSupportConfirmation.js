@@ -2,7 +2,7 @@
 
 async function sendExpoSupportConfirmation(data) {
         try {
-            const subject = `Expo Support Request Received | IHWE 2026`;
+            const subject = `Expo Support Request Received | ${getEventBrandingSync().shortTitle}`;
             const name = data.name || data.fullName || 'Exhibitor';
             const servicesText = Array.isArray(data.services) ? data.services.join(', ') : (data.services || 'General Support');
 
@@ -11,7 +11,7 @@ async function sendExpoSupportConfirmation(data) {
                     <p style="font-size: 16px; font-weight: 600;">Namo Gange Namaskar!</p>
                     <p>Dear ${name},</p>
                     
-                    <p>Thank you for reaching out for <strong>Expo Support Services</strong> for the <strong>9th International Health & Wellness Expo 2026 (IHWE - Global Edition)</strong>.</p>
+                    <p>Thank you for reaching out for <strong>Expo Support Services</strong> for the <strong>${getEventBrandingSync().fullTitleGlobal}</strong>.</p>
                     
                     <p>We have received your requirements for <strong>${servicesText}</strong>. Our logistics and support team is currently reviewing your request and will connect you with our designated partners shortly to provide the best solutions and rates.</p>
                     
@@ -38,7 +38,7 @@ async function sendExpoSupportConfirmation(data) {
             });
 
 
-            const whatsappMsg = `*Namo Gange Namaskar!* 🙏\n\nDear *${name}*,\n\nThank you for requesting *Expo Support* for IHWE 2026. We have received your requirements for: *${servicesText}*.\n\nOur team is reviewing your request and will connect you with the right partners shortly to assist you.\n\n*Team IHWE*\nNamo Gange Wellness Pvt. Ltd.`;
+            const whatsappMsg = `*Namo Gange Namaskar!* 🙏\n\nDear *${name}*,\n\nThank you for requesting *Expo Support* for ${getEventBrandingSync().shortTitle}. We have received your requirements for: *${servicesText}*.\n\nOur team is reviewing your request and will connect you with the right partners shortly to assist you.\n\n*Team IHWE*\nNamo Gange Wellness Pvt. Ltd.`;
 
             if (data.phone) {
                 await whatsapp.sendWhatsAppMessage(data.phone, whatsappMsg, 'Expo Support Confirmation');

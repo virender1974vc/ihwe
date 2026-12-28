@@ -10,7 +10,7 @@ async function sendSponsorshipAdminNotification(data) {
             return false;
         }
 
-        const subject = `NEW SPONSORSHIP ENQUIRY | IHWE 2026 | ${data.company || data.companyName || 'New Company'}`;
+        const subject = `NEW SPONSORSHIP ENQUIRY | ${getEventBrandingSync().shortTitle} | ${data.company || data.companyName || 'New Company'}`;
 
         await this.sendEmail({
             to: recipientEmail,

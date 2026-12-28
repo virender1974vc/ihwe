@@ -2,6 +2,7 @@ const nodemailer = require("nodemailer");
 const { secondaryDB } = require("../config/secondaryDb");
 const EmailLog = require("../models/EmailLog");
 const { resolveEventId } = require("../utils/whatsapp");
+const { getEventBranding } = require("../utils/eventBranding");
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || "smtp.gmail.com",
@@ -30,10 +31,29 @@ const sendCrmEmail = async (req, res) => {
       };
     });
 
+    const path = require("path");
+    const fs = require("fs");
+    const uploadsRoot = path.resolve(__dirname, "../uploads");
     let existingAttachments = [];
     if (req.body.existingAttachments) {
       try {
-        existingAttachments = JSON.parse(req.body.existingAttachments);
+        const parsed = JSON.parse(req.body.existingAttachments);
+        if (Array.isArray(parsed)) {
+          existingAttachments = parsed
+            .filter((att) => att && typeof att.path === "string")
+            .map((att) => {
+              const cleanRel = att.path.replace(/^\/+/, "");
+              const resolved = path.resolve(__dirname, "..", cleanRel);
+              if (!resolved.startsWith(uploadsRoot + path.sep) || !fs.existsSync(resolved)) {
+                return null;
+              }
+              return {
+                filename: typeof att.filename === "string" ? path.basename(att.filename) : path.basename(resolved),
+                path: resolved,
+              };
+            })
+            .filter(Boolean);
+        }
       } catch (e) {
         console.error("Failed to parse existingAttachments:", e);
       }
@@ -41,6 +61,7 @@ const sendCrmEmail = async (req, res) => {
 
     const attachments = [...uploadedAttachments, ...existingAttachments];
 
+    const branding = await getEventBranding();
     const mailOptions = {
       from: `"${process.env.FROM_NAME || "IHWE CRM"}" <${process.env.FROM_EMAIL || process.env.SMTP_USER}>`,
       to,
@@ -49,7 +70,7 @@ const sendCrmEmail = async (req, res) => {
       html: req.body.useCustomHtml === "true" && req.body.customHtml ? req.body.customHtml : `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: #1a3516; padding: 20px; text-align: center;">
-            <h2 style="color: white; margin: 0;">IHWE 2026</h2>
+            <h2 style="color: white; margin: 0;">${branding.shortTitle}</h2>
           </div>
           <div style="padding: 24px; background: #f9f9f9;">
             ${content.replace(/\n/g, "<br/>")}

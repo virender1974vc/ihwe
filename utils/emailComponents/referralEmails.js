@@ -10,7 +10,7 @@ async function sendReferralAdminNotification(referral) {
             return false;
         }
 
-        const subject = `NEW REFERRAL SUBMISSION | IHWE 2026 | ${referral.companyName || 'New Company'}`;
+        const subject = `NEW REFERRAL SUBMISSION | ${getEventBrandingSync().shortTitle} | ${referral.companyName || 'New Company'}`;
 
         await this.sendEmail({
             to: recipientEmail,

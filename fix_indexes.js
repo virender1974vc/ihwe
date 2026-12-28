@@ -1,9 +1,9 @@
-const mongoose = require("mongoose");
+﻿const mongoose = require("mongoose");
 require("dotenv").config();
 
 const dropIndex = async () => {
   try {
-    const uri = process.env.MONGO_URI_MAIN || "mongodb://localhost:27017/medical_expo"; // Adjust DB name if needed
+    const uri = process.env.MONGO_URI_MAIN || (process.env.MONGO_URI || process.env.MONGODB_URI); // Adjust DB name if needed
     await mongoose.connect(uri);
     console.log("Connected to MongoDB...");
 

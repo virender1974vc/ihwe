@@ -1,10 +1,16 @@
 const authService = require('../services/authService');
 const { logActivity } = require('../utils/logger');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 /**
  * Controller to handle Authentication requests.
  */
+const isSuperAdminRole = (role) => {
+    const slug = String(role || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return ['super-admin', 'super-administrator', 'ihwe-super-administrator'].includes(slug);
+};
+
 class AuthController {
     /**
      * Register a new admin.
@@ -68,7 +74,7 @@ class AuthController {
         }
 
         try {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+            const decoded = jwt.verify(token, getJwtSecret());
             res.json({ success: true, user: decoded });
         } catch (err) {
             return res.status(401).json({ success: false, message: 'Token expired or invalid' });
@@ -87,8 +93,7 @@ class AuthController {
             }
 
             // Security check: only allow users to change their own password (or Super Admin)
-            const userRole = req.user.role?.toLowerCase().replace(/\s+/g, '-');
-            if (req.user.id !== adminId && userRole !== 'IHWE–Super Administrator') {
+            if (req.user.id !== adminId && !isSuperAdminRole(req.user.role)) {
                 return res.status(403).json({ success: false, message: 'Unauthorized to change this password' });
             }
 

@@ -13,7 +13,7 @@ const verifyToken = (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'No token provided' });
     try {
-        req.user = jwt.verify(token, process.env.JWT_SECRET || 'ihwe_secret_2026');
+        req.user = jwt.verify(token, require('../utils/jwtSecret').getJwtSecret());
         next();
     } catch (err) {
         return res.status(401).json({ success: false, message: 'Token expired or invalid' });
@@ -31,6 +31,7 @@ const storage = multer.diskStorage({
         let prefix = 'asset';
         if (file.fieldname === 'logo') prefix = 'logo';
         else if (file.fieldname === 'emailLogo') prefix = 'email-logo';
+        else if (file.fieldname === 'favicon') prefix = 'favicon';
         else if (file.fieldname === 'exhibitorBrochurePdf') prefix = 'brochure';
         else if (file.fieldname === 'domesticRegistrationFormPdf') prefix = 'domestic-form';
         else if (file.fieldname === 'internationalRegistrationFormPdf') prefix = 'international-form';
@@ -50,11 +51,24 @@ const upload = multer({ storage });
 // @desc    Get system settings
 router.get('/', cacheControl(120), (req, res) => settingsController.getSettings(req, res));
 
+// @route   GET /api/settings/otp-blocks
+// @desc    Get blocked OTP numbers/IPs and activity logs
+router.get('/otp-blocks', verifyToken, (req, res) => settingsController.getOtpBlocks(req, res));
+
+// @route   POST /api/settings/otp-blocks/block
+// @desc    Manually block a phone number, IP, or email
+router.post('/otp-blocks/block', verifyToken, (req, res) => settingsController.blockOtpTarget(req, res));
+
+// @route   POST /api/settings/otp-blocks/unblock
+// @desc    Unblock a phone number, IP, or email
+router.post('/otp-blocks/unblock', verifyToken, (req, res) => settingsController.unblockOtpTarget(req, res));
+
 // @route   PUT /api/settings
 // @desc    Update system settings
 router.put('/', verifyToken, upload.fields([
     { name: 'logo', maxCount: 1 },
     { name: 'emailLogo', maxCount: 1 },
+    { name: 'favicon', maxCount: 1 },
     { name: 'msmeLogo', maxCount: 1 },
     { name: 'msmeLogoFile', maxCount: 1 },
     { name: 'exhibitorBrochurePdf', maxCount: 1 },

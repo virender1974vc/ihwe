@@ -4,6 +4,7 @@ const razorpay = require('../utils/razorpay');
 const crypto = require('crypto');
 const { sendWhatsAppMessage, sendOpusWhatsAppMessage } = require('../utils/whatsapp');
 const emailService = require('../utils/emailService'); // Ensure you have this
+const { getEventBranding } = require('../utils/eventBranding');
 const QRCode = require('qrcode');
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || process.env.VITE_RAZORPAY_KEY_SECRET;
 
@@ -164,17 +165,18 @@ exports.verifyPayment = async (req, res) => {
                    <p style="color: #555; margin-top: 0;">No sessions have been selected yet.</p>
                    <p style="color: #777; font-size: 13px;">If session selection is available for your pass, you may choose your preferred sessions before the event through your delegate dashboard.</p>`;
 
+            const branding = await getEventBranding();
             const emailHtml = `
             <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; line-height: 1.6; max-width: 650px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden; background-color: #ffffff;">
                 <div style="background-color: #1a5c2a; padding: 25px 20px; text-align: center; color: white;">
                     <h1 style="margin: 0; font-size: 24px; letter-spacing: 0.5px;">Registration Confirmed</h1>
-                    <p style="margin: 5px 0 0; opacity: 0.9; font-size: 14px;">9th International Health & Wellness Expo 2026</p>
+                    <p style="margin: 5px 0 0; opacity: 0.9; font-size: 14px;">${branding.fullTitle}</p>
                 </div>
                 
                 <div style="padding: 30px;">
                     <p style="margin-top: 0;">Dear ${registration.title} ${registration.fullName},</p>
                     <p><strong>Namo Gange Namaskar!</strong></p>
-                    <p>Thank you for registering for the <strong>9th International Health & Wellness Expo (IHWE) 2026</strong>. We are delighted to confirm that your delegate registration has been successfully completed.</p>
+                    <p>Thank you for registering for the <strong>${branding.edition} International Health & Wellness Expo (IHWE) ${branding.year}</strong>. We are delighted to confirm that your delegate registration has been successfully completed.</p>
                     
                     <h3 style="color: #1a5c2a; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px;">Registration Details</h3>
                     <table style="width: 100%; border-collapse: collapse; background-color: #f9f9f9; border-radius: 8px; overflow: hidden;">
@@ -191,9 +193,9 @@ exports.verifyPayment = async (req, res) => {
 
                     <h3 style="color: #1a5c2a; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px;">Event Details</h3>
                     <ul style="margin: 0; padding-left: 20px; color: #444;">
-                        <li style="margin-bottom: 8px;"><strong>Event:</strong> 9th International Health & Wellness Expo (IHWE) 2026</li>
+                        <li style="margin-bottom: 8px;"><strong>Event:</strong> ${branding.edition} International Health & Wellness Expo (IHWE) ${branding.year}</li>
                         <li style="margin-bottom: 8px;"><strong>Venue:</strong> Bharat Mandapam (Pragati Maidan), New Delhi</li>
-                        <li style="margin-bottom: 8px;"><strong>Dates:</strong> 21–23 August 2026</li>
+                        <li style="margin-bottom: 8px;"><strong>Dates:</strong> ${branding.eventDate}</li>
                     </ul>
 
                     <h3 style="color: #1a5c2a; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px;">Important Information</h3>
@@ -211,10 +213,10 @@ exports.verifyPayment = async (req, res) => {
                     <p style="margin: 5px 0;"><strong>Website:</strong> <a href="http://www.ihwe.in" style="color: #1a5c2a; text-decoration: none;">www.ihwe.in</a></p>
                     
                     <p style="margin-top: 30px; margin-bottom: 5px;">Warm Regards,</p>
-                    <p style="margin: 0;"><strong>Team IHWE 2026</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
+                    <p style="margin: 0;"><strong>${branding.teamName}</strong><br>Namo Gange Wellness Pvt. Ltd.</p>
                 </div>
                 <div style="background-color: #f4f4f4; padding: 15px; text-align: center; font-size: 12px; color: #777; border-top: 1px solid #e0e0e0;">
-                    <p style="margin: 0;">&copy; 2026 IHWE. All Rights Reserved.</p>
+                    <p style="margin: 0;">${branding.copyrightShort}</p>
                 </div>
             </div>
             `;
@@ -224,7 +226,7 @@ exports.verifyPayment = async (req, res) => {
                     const qr = await delegateQrEmail(registration);
                     await emailService.sendEmail({
                         to: registration.email,
-                        subject: 'IHWE 2026 - Delegate Registration Confirmation',
+                        subject: `${branding.shortTitle} - Delegate Registration Confirmation`,
                         html: `${emailHtml}${qr.html}`,
                         attachments: [qr.attachment]
                     });
@@ -233,7 +235,7 @@ exports.verifyPayment = async (req, res) => {
                 console.error("Failed to send delegate email:", err);
             }
 
-            let waMessage = `Namo Gange Namaskar!\n\nDear ${registration.title} ${registration.fullName},\n\nThank you for registering for the *9th International Health & Wellness Expo (IHWE) 2026*. We are delighted to confirm that your delegate registration has been successfully completed.\n\n*Registration Details*\n- Registration No: ${registration.regNo}\n- Delegate Name: ${registration.title} ${registration.fullName}\n- Registration Status: ✅ Confirmed\n- Payment Status: Successfully Paid\n- Total Amount Paid: ₹${registration.totalAmount}\n`;
+            let waMessage = `Namo Gange Namaskar!\n\nDear ${registration.title} ${registration.fullName},\n\nThank you for registering for the *${branding.edition} International Health & Wellness Expo (IHWE) ${branding.year}*. We are delighted to confirm that your delegate registration has been successfully completed.\n\n*Registration Details*\n- Registration No: ${registration.regNo}\n- Delegate Name: ${registration.title} ${registration.fullName}\n- Registration Status: ✅ Confirmed\n- Payment Status: Successfully Paid\n- Total Amount Paid: ₹${registration.totalAmount}\n`;
 
             if (registration.specialPasses && registration.specialPasses.length > 0) {
                 waMessage += `\n*Your Event Pass*\n${registration.specialPasses.map(p => `- ${p.title}`).join('\n')}\n`;

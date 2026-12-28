@@ -1,10 +1,10 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 const mongoose = require('mongoose');
 const MsmePmsPage = require('./models/MsmePmsPage');
 
 const seedMsmePmsPage = async () => {
   try {
-    const mongoUri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || "mongodb://127.0.0.1:27017/ihwe";
+    const mongoUri = process.env.MONGO_URI_MAIN || process.env.MONGO_URI || (process.env.MONGO_URI || process.env.MONGODB_URI);
     await mongoose.connect(mongoUri);
     console.log('Connected to MongoDB for seeding MSME PMS Page configuration');
 

@@ -14,6 +14,10 @@ const settingsSchema = new mongoose.Schema({
         type: String,
         default: ""
     },
+    favicon: {
+        type: String,
+        default: ""
+    },
     emails: [{
         email: String,
         forTopbar: { type: Boolean, default: false },
@@ -186,6 +190,11 @@ const settingsSchema = new mongoose.Schema({
     requireOtpForVisitorRegistration: {
         type: Boolean,
         default: true
+    },
+    otpMaxAttempts: {
+        type: Number,
+        default: 5,
+        min: 1
     },
     downloadBrochurePdf: {
         type: String,
