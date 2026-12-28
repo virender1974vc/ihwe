@@ -13,7 +13,9 @@ const resolveEventIdForCompany = async (companyId) => {
 const resolveEventId = (options = {}) =>
     options.eventId ? Promise.resolve(options.eventId) : resolveEventIdForCompany(options.companyId);
 
-const sendWhatsAppOTP = async (mobile, otp, context = 'CONTACT', name = null, eventName = 'IHWE 2026') => {
+const { getEventBrandingSync } = require('./eventBranding');
+const sendWhatsAppOTP = async (mobile, otp, context = 'CONTACT', name = null, eventName = null) => {
+    eventName = eventName || getEventBrandingSync().shortTitle;
     let status = 'failed';
     let errorMsg = null;
 
@@ -66,6 +68,9 @@ const sendWhatsAppOTP = async (mobile, otp, context = 'CONTACT', name = null, ev
         }
 
         const apiKey = (process.env.OPUS_API_KEY || '').trim();
+        if (!apiKey) {
+            throw new Error('OPUS_API_KEY is not configured');
+        }
         const url = `https://api.opustechnology.in/wapp/v2/api/send?apikey=${apiKey}&mobile=${formattedMobile}&msg=${encodeURIComponent(msg)}`;
 
         const controller = new AbortController();
@@ -75,14 +80,29 @@ const sendWhatsAppOTP = async (mobile, otp, context = 'CONTACT', name = null, ev
         const response = await fetch(url, { signal: controller.signal });
         clearTimeout(timeoutId);
 
+        const responseText = await response.text();
         if (!response.ok) {
-            const errorText = await response.text();
-            console.error(`[WhatsApp] API Error Status: ${response.status}`, errorText);
+            console.error(`[WhatsApp] API Error Status: ${response.status}`, responseText.substring(0, 120));
             throw new Error(`WhatsApp API responded with ${response.status}`);
         }
 
-        const data = await response.json();
-        console.log('[WhatsApp] OTP API success:', data);
+        let data;
+        try {
+            data = JSON.parse(responseText);
+        } catch (e) {
+            throw new Error(`WhatsApp API returned invalid JSON. Status: ${response.status}`);
+        }
+        const apiStatus = String(data.status || data.Status || data.success || '').toLowerCase();
+        const apiCode = Number(data.statuscode ?? data.statusCode ?? 0);
+        const apiMessage = data.msg || data.message || data.Message || data.error || data.Error || '';
+        if (
+            (apiStatus && ['false', 'failed', 'fail', 'error', '0'].includes(apiStatus)) ||
+            (Number.isFinite(apiCode) && apiCode >= 400)
+        ) {
+            console.error(`[WhatsApp] OTP API rejected (${apiCode || apiStatus}):`, apiMessage);
+            throw new Error(`WhatsApp API failed: ${apiMessage || 'rejected'}`);
+        }
+        console.log('[WhatsApp] OTP API accepted');
         status = 'success';
         return { success: true, data };
     } catch (error) {
@@ -90,10 +110,10 @@ const sendWhatsAppOTP = async (mobile, otp, context = 'CONTACT', name = null, ev
         errorMsg = error.message || 'Failed to connect to WhatsApp API';
         return { success: false, error: errorMsg };
     } finally {
-        // Log the OTP attempt
+        // Log the OTP attempt (redacting the plaintext OTP code)
         WhatsAppLog.create({
             recipient: mobile,
-            message: msg,
+            message: msg.replace(`*${otp}*`, '******'),
             name: 'OTP Verification',
             status,
             error: errorMsg

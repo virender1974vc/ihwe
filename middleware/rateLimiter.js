@@ -3,6 +3,20 @@ const OtpBlockLog = require('../models/OtpBlockLog');
 const settingsService = require('../services/settingsService');
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
+const OTP_RESEND_COOLDOWN_MS = Math.max(15, parseInt(process.env.OTP_COOLDOWN_SECONDS || '60', 10) || 60) * 1000;
+const OTP_GLOBAL_PER_MIN = Math.max(5, parseInt(process.env.OTP_GLOBAL_PER_MINUTE || '30', 10) || 30);
+
+const otpCooldownStore = new Map();
+let globalOtpWindowStart = Date.now();
+let globalOtpCount = 0;
+
+const otpCooldownCleanup = setInterval(() => {
+    const now = Date.now();
+    for (const [k, expiresAt] of otpCooldownStore.entries()) {
+        if (now >= expiresAt) otpCooldownStore.delete(k);
+    }
+}, 60 * 1000);
+if (otpCooldownCleanup.unref) otpCooldownCleanup.unref();
 
 function parseRateLimitKey(key) {
     const idx = String(key).indexOf(':');
@@ -18,7 +32,10 @@ function normalizeRateLimitTarget(target, targetType) {
     if (!raw) return '';
     if (targetType === 'email') return raw.toLowerCase();
     if (targetType === 'ip') return raw.startsWith('::ffff:') ? raw.slice(7) : raw;
-    return raw.replace(/[\s\-()]/g, '');
+    let digits = raw.replace(/\D/g, '');
+    if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+    if (digits.length === 10 && !digits.startsWith('0')) digits = '91' + digits;
+    return digits;
 }
 
 /**
@@ -56,26 +73,26 @@ function extractOtpKeys(req) {
     const rawEmail = body.email || (body.type === 'email' ? body.identifier : null);
     const rawCredentials = body.credentials;
 
-    if (rawPhone) {
-        const normalizedPhone = String(rawPhone).trim().replace(/[\s\-()]/g, '');
+    if (rawPhone && typeof rawPhone === 'string') {
+        const normalizedPhone = normalizeRateLimitTarget(rawPhone, 'phone');
         if (normalizedPhone) {
             keys.push(`phone:${normalizedPhone}`);
         }
     }
 
-    if (rawEmail) {
-        const normalizedEmail = String(rawEmail).trim().toLowerCase();
+    if (rawEmail && typeof rawEmail === 'string') {
+        const normalizedEmail = normalizeRateLimitTarget(rawEmail, 'email');
         if (normalizedEmail) {
             keys.push(`email:${normalizedEmail}`);
         }
     }
 
-    if (rawCredentials) {
-        const cred = String(rawCredentials).trim();
+    if (rawCredentials && typeof rawCredentials === 'string') {
+        const cred = rawCredentials.trim();
         if (cred.includes('@')) {
-            keys.push(`email:${cred.toLowerCase()}`);
+            keys.push(`email:${normalizeRateLimitTarget(cred, 'email')}`);
         } else {
-            const normalizedCred = cred.replace(/[\s\-()]/g, '');
+            const normalizedCred = normalizeRateLimitTarget(cred, 'phone');
             if (normalizedCred) {
                 keys.push(`phone:${normalizedCred}`);
             }
@@ -144,9 +161,42 @@ function createApiRateLimiter({
  */
 async function otpRateLimiter(req, res, next) {
     try {
+        // 0. Global burst protection against rotating-IP OTP pumping attacks
+        const burstNow = Date.now();
+        if (burstNow - globalOtpWindowStart >= 60 * 1000) {
+            globalOtpWindowStart = burstNow;
+            globalOtpCount = 1;
+        } else {
+            globalOtpCount += 1;
+            if (globalOtpCount > OTP_GLOBAL_PER_MIN) {
+                const retryAfter = Math.max(1, Math.ceil((globalOtpWindowStart + 60 * 1000 - burstNow) / 1000));
+                res.setHeader('Retry-After', String(retryAfter));
+                return res.status(429).json({
+                    success: false,
+                    message: 'OTP service is temporarily busy. Please try again in a moment.',
+                    retryAfterSeconds: retryAfter
+                });
+            }
+        }
+
         const keys = extractOtpKeys(req);
         if (keys.length === 0) {
             return next();
+        }
+
+        // 0b. Short per-phone / per-email resend cooldown (stops instant duplicate sends)
+        const targetKeys = keys.filter(k => k.startsWith('phone:') || k.startsWith('email:'));
+        for (const tk of targetKeys) {
+            const until = otpCooldownStore.get(tk);
+            if (until && until > burstNow) {
+                const retryAfterSeconds = Math.ceil((until - burstNow) / 1000);
+                res.setHeader('Retry-After', String(retryAfterSeconds));
+                return res.status(429).json({
+                    success: false,
+                    message: `Please wait ${retryAfterSeconds} second(s) before requesting another OTP.`,
+                    retryAfterSeconds
+                });
+            }
         }
 
         let maxAttempts = 5;
@@ -238,6 +288,10 @@ async function otpRateLimiter(req, res, next) {
             }
         }));
 
+        for (const tk of targetKeys) {
+            otpCooldownStore.set(tk, nowMs + OTP_RESEND_COOLDOWN_MS);
+        }
+
         next();
     } catch (error) {
         console.error('OTP rate limiter error:', error);
@@ -245,9 +299,16 @@ async function otpRateLimiter(req, res, next) {
     }
 }
 
+const otpVerifyRateLimiter = createApiRateLimiter({
+    windowMs: 5 * 60 * 1000,
+    max: 15,
+    message: 'Too many OTP verification attempts. Please try again in a few minutes.'
+});
+
 module.exports = {
     createApiRateLimiter,
     otpRateLimiter,
+    otpVerifyRateLimiter,
     getClientIp,
     extractOtpKeys,
     parseRateLimitKey,

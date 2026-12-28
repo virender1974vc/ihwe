@@ -475,18 +475,19 @@ async function sendDynamicConfirmation({ to, formType, data, profile = 'DEFAULT'
 
 async function notifyAdmin(formType, data, originalSubject, profile) {
     const registrationSource = data.created_by ? 'Portal' : 'Web';
+    const shortTitle = getEventBrandingSync(data).shortTitle;
     const dedicatedAlerts = {
         'general-visitor': {
             html: () => getGeneralVisitorAdminAlertTemplate(data),
-            subject: `${registrationSource} | NEW GENERAL VISITOR REGISTRATION ALERT | IHWE 2026 | Reg ID: ${data.registrationId || 'N/A'}`
+            subject: `${registrationSource} | NEW GENERAL VISITOR REGISTRATION ALERT | ${shortTitle} | Reg ID: ${data.registrationId || 'N/A'}`
         },
         'corporate-visitor': {
             html: () => getCorporateVisitorAdminAlertTemplate(data),
-            subject: `${registrationSource} | NEW CORPORATE VISITOR REGISTRATION ALERT | IHWE 2026 | Reg ID: ${data.registrationId || 'N/A'}`
+            subject: `${registrationSource} | NEW CORPORATE VISITOR REGISTRATION ALERT | ${shortTitle} | Reg ID: ${data.registrationId || 'N/A'}`
         },
         'contact-enquiry': {
             html: () => getGeneralEnquiryAdminAlertTemplate(data),
-            subject: `NEW GENERAL ENQUIRY RECEIVED | IHWE 2026 | ${data.name || 'Website Enquiry'}`
+            subject: `NEW GENERAL ENQUIRY RECEIVED | ${shortTitle} | ${data.name || 'Website Enquiry'}`
         }
     };
     const alert = dedicatedAlerts[formType];

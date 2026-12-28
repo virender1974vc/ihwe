@@ -9,6 +9,7 @@ const { getInternationalBuyerRegistrationAlertTemplate } = require('../emailTemp
 const { getCorporateVisitorAdminAlertTemplate } = require('../emailTemplates/corporateVisitorAdminAlert');
 const { getGeneralVisitorAdminAlertTemplate } = require('../emailTemplates/generalVisitorAdminAlert');
 const { formatLongDateRange } = require('./templateEngine');
+const { getEventBrandingSync, getEventBranding } = require('../eventBranding');
 
 async function sendVisitorRegistrationEmails(data, whatsappOnly = false) {
     const type = data.visitorType.toLowerCase().includes('corporate') ? 'corporate-visitor' :
@@ -35,14 +36,15 @@ async function sendVisitorRegistrationEmails(data, whatsappOnly = false) {
 }
 
 async function sendVisitorConfirmationOnly(data, formType, whatsappOnly = false) {
+    const branding = await getEventBranding(data);
     const isBOE = data.eventName && data.eventName.includes('BOE');
-    const expoTitle = isBOE ? 'Bharat Organic Expo' : '${expoTitle}';
-    const expoSubtitle = isBOE ? 'Organic Expo | BOE 2027' : '${shortName} – Global Edition';
-    const teamName = isBOE ? 'Team BOE' : '${teamName}';
-    const teamSubTitle = isBOE ? 'Bharat Organic Expo' : '${teamSubTitle}';
-    const teamSubSubTitle = isBOE ? '' : '${teamSubSubTitle}';
-    const shortName = isBOE ? 'BOE' : '${shortName}';
-    const fullEventName = isBOE ? 'Bharat Organic Expo (BOE)' : '${teamSubTitle} (${shortName})';
+    const expoTitle = isBOE ? 'Bharat Organic Expo' : `${branding.edition} International Health & Wellness Expo`;
+    const expoSubtitle = isBOE ? `Organic Expo | BOE ${branding.year}` : `${branding.shortTitle} – Global Edition`;
+    const teamName = isBOE ? 'Team BOE' : branding.teamName;
+    const teamSubTitle = isBOE ? 'Bharat Organic Expo' : 'International Health & Wellness Expo';
+    const teamSubSubTitle = isBOE ? '' : 'Global Health Connect';
+    const shortName = isBOE ? 'BOE' : 'IHWE';
+    const fullEventName = isBOE ? 'Bharat Organic Expo (BOE)' : `${teamSubTitle} (${shortName})`;
     try {
         try {
             const EventModel = require('../../models/Event');
@@ -241,7 +243,7 @@ async function sendExhibitorAdminAlert(registration) {
             amountPaid: registration.amountPaid,
             balanceAmount: registration.balanceAmount,
             paymentMode: registration.paymentMode,
-            eventName: registration.eventId?.name || '${shortName} 2026',
+            eventName: registration.eventId?.name || getEventBrandingSync().shortTitle,
             referredBy: registration.referredBy,
             spokenWith: registration.spokenWith,
             filledBy: registration.filledBy,
@@ -279,7 +281,7 @@ async function sendDetailedVisitorNotification(data, recipientType = 'admin') {
 
         if (recipientType === 'b2b') {
 
-            subject = `Buyer Registration Interest Received | ${shortName} 2026 | Reg ID: ${data.registrationId}`;
+            subject = `Buyer Registration Interest Received | ${getEventBrandingSync(data).shortTitle} | Reg ID: ${data.registrationId}`;
             html = getBuyerInterestAlertTemplate(data);
             recipientEmail = process.env.B2B_COORDINATOR_EMAIL || 'vansh.2002cv@gmail.com';
             logMessage = 'B2B Coordinator Notification';
@@ -292,13 +294,13 @@ async function sendDetailedVisitorNotification(data, recipientType = 'admin') {
             const registrationSource = data.created_by ? 'Portal' : 'Web';
 
             if (isInternationalVisitor) {
-                subject = `${registrationSource} | NEW INTERNATIONAL VISITOR REGISTRATION ALERT | ${shortName} 2026 | Reg ID: ${data.registrationId}`;
+                subject = `${registrationSource} | NEW INTERNATIONAL VISITOR REGISTRATION ALERT | ${getEventBrandingSync(data).shortTitle} | Reg ID: ${data.registrationId}`;
                 html = getCorporateVisitorAdminAlertTemplate(data);
             } else if (isCorporateVisitor) {
-                subject = `${registrationSource} | NEW CORPORATE VISITOR REGISTRATION ALERT | ${shortName} 2026 | Reg ID: ${data.registrationId}`;
+                subject = `${registrationSource} | NEW CORPORATE VISITOR REGISTRATION ALERT | ${getEventBrandingSync(data).shortTitle} | Reg ID: ${data.registrationId}`;
                 html = getCorporateVisitorAdminAlertTemplate(data);
             } else {
-                subject = `${registrationSource} | NEW GENERAL VISITOR REGISTRATION ALERT | ${shortName} 2026 | Reg ID: ${data.registrationId}`;
+                subject = `${registrationSource} | NEW GENERAL VISITOR REGISTRATION ALERT | ${getEventBrandingSync(data).shortTitle} | Reg ID: ${data.registrationId}`;
                 html = getGeneralVisitorAdminAlertTemplate(data);
             }
             recipientEmail = process.env.VISITOR_ADMIN_EMAIL || 'virender.1974vc@gmail.com';
@@ -327,7 +329,7 @@ async function sendDetailedVisitorNotification(data, recipientType = 'admin') {
 
 async function sendDetailedBuyerNotification(data) {
     try {
-        const subject = `NEW BUYER REGISTRATION | ${shortName} 2026 | Reg ID: ${data.registrationId}`;
+        const subject = `NEW BUYER REGISTRATION | ${getEventBrandingSync(data).shortTitle} | Reg ID: ${data.registrationId}`;
         const html = getBuyerRegistrationAlertTemplate(data);
         const recipientEmail = process.env.BUYER_ADMIN_EMAIL || process.env.VISITOR_ADMIN_EMAIL || process.env.ADMIN_EMAIL || 'virender.1974vc@gmail.com';
 
@@ -353,7 +355,7 @@ async function sendDetailedBuyerNotification(data) {
 
 async function sendDetailedInternationalBuyerNotification(data) {
     try {
-        const subject = `NEW INTL BUYER REGISTRATION | ${shortName} 2026 | Reg ID: ${data.registrationId}`;
+        const subject = `NEW INTL BUYER REGISTRATION | ${getEventBrandingSync(data).shortTitle} | Reg ID: ${data.registrationId}`;
         const html = getInternationalBuyerRegistrationAlertTemplate(data);
         const recipientEmail = process.env.INTERNATIONAL_BUYER_ADMIN_EMAIL || process.env.VISITOR_ADMIN_EMAIL || 'virender.1974vc@gmail.com';
 

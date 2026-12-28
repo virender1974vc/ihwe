@@ -1,23 +1,48 @@
+const crypto = require('crypto');
 const Otp = require('../models/Otp');
 const emailService = require('../utils/emailService');
 const { sendWhatsAppOTP } = require('../utils/whatsapp');
+const { getEventBranding } = require('../utils/eventBranding');
 
 /**
  * Service to handle Verification (OTP) operations.
  */
 class VerifyService {
     /**
-     * Helper to generate 6-digit OTP.
+     * Helper to generate cryptographically secure 6-digit OTP.
      */
     generateOTP() {
-        return Math.floor(100000 + Math.random() * 900000).toString();
+        return crypto.randomInt(100000, 1000000).toString();
+    }
+
+    /**
+     * Validate and normalize phone number for OTP dispatch.
+     */
+    validatePhone(phone) {
+        if (typeof phone !== 'string') return { valid: false, message: 'Invalid phone number' };
+        const trimmed = phone.trim();
+        const digits = trimmed.replace(/\D/g, '');
+        if (!digits || digits.length < 10 || digits.length > 15) {
+            return { valid: false, message: 'Please enter a valid phone number' };
+        }
+        // Reject malformed bare 10-digit numbers starting with 0 (e.g. 0811460109)
+        if (!trimmed.startsWith('+') && digits.length === 10 && digits.startsWith('0')) {
+            return { valid: false, message: 'Please include a valid country code for international numbers' };
+        }
+        // Reject obvious repeated-digit junk (e.g. 0000000000, 9999999999)
+        if (/^(\d)\1{7,}$/.test(digits)) {
+            return { valid: false, message: 'Please enter a valid phone number' };
+        }
+        return { valid: true, trimmed };
     }
 
     /**
      * Send OTP to email.
      */
-    async sendEmailOtp(email, context = 'SPEAKER', name = null, eventName = 'IHWE 2026') {
+    async sendEmailOtp(email, context = 'SPEAKER', name = null, eventName = null) {
         const otp = this.generateOTP();
+        const branding = await getEventBranding();
+        const resolvedEventName = eventName || branding.shortTitle;
 
         await Otp.findOneAndUpdate(
             { identifier: email, type: 'email' },
@@ -25,9 +50,9 @@ class VerifyService {
             { upsert: true, returnDocument: 'after' }
         );
 
-        const isBOE = eventName && eventName.includes('BOE');
-        const expoTitle = isBOE ? 'Bharat Organic Expo' : '9th International Health & Wellness Expo';
-        const expoSubtitle = isBOE ? 'Organic Expo | BOE 2027' : 'Global Health Connect | IHWE 2026';
+        const isBOE = resolvedEventName && resolvedEventName.includes('BOE');
+        const expoTitle = isBOE ? 'Bharat Organic Expo' : `${branding.edition} International Health & Wellness Expo`;
+        const expoSubtitle = isBOE ? `Organic Expo | BOE ${branding.year}` : `Global Health Connect | ${branding.shortTitle}`;
         const teamName = isBOE ? 'Team BOE' : 'Team IHWE';
         const teamSubTitle = isBOE ? 'Bharat Organic Expo' : 'International Health & Wellness Expo';
         const teamSubSubTitle = isBOE ? '' : 'Global Health Connect';
@@ -155,7 +180,7 @@ class VerifyService {
                                 </tr>
                                 <tr>
                                     <td align="center" style="background: #f9fafb; padding: 20px; border-top: 1px solid #e5e7eb;">
-                                        <p style="margin:0; font-size: 13px; color: #6b7280; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.4;">&copy; 2026 ${shortName}. All Rights Reserved.</p>
+                                        <p style="margin:0; font-size: 13px; color: #6b7280; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.4;">&copy; ${branding.year} ${shortName}. All Rights Reserved.</p>
                                         <p style="margin:3px 0 0; font-size: 12px; color: #9ca3af; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.4;">Powered by Namo Gange Wellness Pvt. Ltd.</p>
                                     </td>
                                 </tr>
@@ -176,7 +201,10 @@ class VerifyService {
      * Verify OTP for email.
      */
     async verifyEmailOtp(email, otp) {
-        const record = await Otp.findOne({ identifier: email, otp, type: 'email' });
+        if (typeof email !== 'string' || (typeof otp !== 'string' && typeof otp !== 'number')) {
+            return false;
+        }
+        const record = await Otp.findOne({ identifier: email.trim(), otp: String(otp).trim(), type: 'email' });
         if (record) {
             await record.deleteOne();
             return true;
@@ -187,24 +215,38 @@ class VerifyService {
     /**
      * Send OTP to phone via WhatsApp.
      */
-    async sendPhoneOtp(phone, context = 'CONTACT', name = null, eventName = 'IHWE 2026') {
+    async sendPhoneOtp(phone, context = 'CONTACT', name = null, eventName = null) {
+        const check = this.validatePhone(phone);
+        if (!check.valid) {
+            return { success: false, statusCode: 400, error: check.message };
+        }
+        const cleanPhone = check.trimmed;
         const otp = this.generateOTP();
+        const branding = await getEventBranding();
+        const resolvedEventName = eventName || branding.shortTitle;
 
         await Otp.findOneAndUpdate(
-            { identifier: phone, type: 'phone' },
+            { identifier: cleanPhone, type: 'phone' },
             { otp, createdAt: new Date() },
             { upsert: true, returnDocument: 'after' }
         );
-        console.log("Phone OTP sent successfully to", phone, otp);
 
-        return await sendWhatsAppOTP(phone, otp, context, name, eventName);
+        const result = await sendWhatsAppOTP(cleanPhone, otp, context, name, resolvedEventName);
+        if (!result || !result.success) {
+            console.error(`[OTP] Failed to send WhatsApp OTP to ${cleanPhone}: ${result?.error || 'unknown error'}`);
+            return { success: false, error: 'Failed to send WhatsApp OTP' };
+        }
+        return result;
     }
 
     /**
      * Verify OTP for phone.
      */
     async verifyPhoneOtp(phone, otp) {
-        const record = await Otp.findOne({ identifier: phone, otp, type: 'phone' });
+        if (typeof phone !== 'string' || (typeof otp !== 'string' && typeof otp !== 'number')) {
+            return false;
+        }
+        const record = await Otp.findOne({ identifier: phone.trim(), otp: String(otp).trim(), type: 'phone' });
         if (record) {
             await record.deleteOne();
             return true;

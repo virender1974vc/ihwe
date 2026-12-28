@@ -178,7 +178,7 @@ const getResponsiveVisitorAlertTemplate = (data) => {
         </div>
         <div class="content">
             <p><strong>Dear Team,</strong></p>
-            <p>This is to inform you that a new Visitor Registration has been successfully received for the <strong>9th International Health & Wellness Expo 2026 (IHWE – Global Edition)</strong>.</p>
+            <p>This is to inform you that a new Visitor Registration has been successfully received for the <strong>${getEventBrandingSync(data).fullTitleGlobal}</strong>.</p>
             <p>Please find the registration details below for your reference and necessary follow-up:</p>
             
             <div class="divider"></div>

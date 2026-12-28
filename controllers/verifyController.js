@@ -10,9 +10,11 @@ class VerifyController {
     async sendEmailOtp(req, res) {
         try {
             const { email, profile, name, eventName } = req.body;
-            if (!email) return res.status(400).json({ success: false, message: 'Email is required' });
+            if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                return res.status(400).json({ success: false, message: 'Valid email is required' });
+            }
 
-            const result = await verifyService.sendEmailOtp(email, profile, name, eventName);
+            const result = await verifyService.sendEmailOtp(email.trim(), profile, name, eventName);
 
             if (result.success) {
                 res.json({ success: true, message: 'OTP sent to email' });
@@ -20,7 +22,7 @@ class VerifyController {
                 res.status(500).json({ success: false, message: 'Failed to send email' });
             }
         } catch (err) {
-            console.error('Send Email OTP Error:', err);
+            console.error('Send Email OTP Error:', err.message);
             res.status(500).json({ success: false, message: 'Server Error' });
         }
     }
@@ -50,20 +52,26 @@ class VerifyController {
     async sendPhoneOtp(req, res) {
         try {
             const { phone, profile, name, eventName } = req.body;
-            if (!phone) return res.status(400).json({ success: false, message: 'Phone number is required' });
+            if (!phone || typeof phone !== 'string') {
+                return res.status(400).json({ success: false, message: 'Valid phone number is required' });
+            }
 
             const result = await verifyService.sendPhoneOtp(phone, profile, name, eventName);
 
             if (result.success) {
                 res.json({ success: true, message: 'OTP sent to WhatsApp' });
             } else {
-                res.status(500).json({ success: false, message: 'Failed to send WhatsApp message' });
+                const status = result.statusCode === 400 ? 400 : 502;
+                res.status(status).json({
+                    success: false,
+                    message: status === 400 ? (result.error || 'Invalid phone number') : 'Failed to send WhatsApp message'
+                });
             }
         } catch (err) {
-            console.error('Send Phone OTP Error:', err);
+            console.error('Send Phone OTP Error:', err.message);
             res.status(500).json({
                 success: false,
-                message: err.message || 'Server Error: Failed to process WhatsApp request'
+                message: 'Server Error: Failed to process WhatsApp request'
             });
         }
     }

@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const CorporateVisitor = require("../../models/visitor/CorporateVisitorModel");
 const { isBoeEvent } = require("../../utils/isBoeEvent");
 const GeneralVisitor = require("../../models/visitor/GeneralVisitorModel");
@@ -7,27 +8,28 @@ const whatsapp = require("../../utils/whatsapp");
 const jwt = require("jsonwebtoken");
 const { getJwtSecret } = require("../../utils/jwtSecret");
 
-// Generate 6-digit OTP
-const generateOTP = () => Math.floor(100000 + Math.random() * 900000).toString();
+// Generate cryptographically secure 6-digit OTP
+const generateOTP = () => crypto.randomInt(100000, 1000000).toString();
 
 // ➤ SEND OTP
 const sendVisitorOtp = async (req, res) => {
   const { credentials } = req.body;
 
-  if (!credentials) {
+  if (!credentials || typeof credentials !== 'string' || !credentials.trim()) {
     return res.status(400).json({ success: false, message: "Email or Mobile Number is required" });
   }
+  const cleanCredentials = credentials.trim();
 
   try {
     // 1. Find Visitor (Search in Corporate first, then General)
     let visitor = await CorporateVisitor.findOne({
-      $or: [{ email: credentials }, { mobile: credentials }]
+      $or: [{ email: cleanCredentials }, { mobile: cleanCredentials }]
     });
     let visitorType = 'corporate';
 
     if (!visitor) {
       visitor = await GeneralVisitor.findOne({
-        $or: [{ email: credentials }, { mobile: credentials }]
+        $or: [{ email: cleanCredentials }, { mobile: cleanCredentials }]
       });
       visitorType = 'general';
     }
@@ -41,9 +43,9 @@ const sendVisitorOtp = async (req, res) => {
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
 
     // 3. Save OTP in DB
-    await VisitorOTP.deleteMany({ credentials }); // Clear previous OTPs
+    await VisitorOTP.deleteMany({ credentials: cleanCredentials }); // Clear previous OTPs
     await VisitorOTP.create({
-      credentials,
+      credentials: cleanCredentials,
       otp,
       visitorId: visitor._id,
       visitorType,
@@ -79,12 +81,12 @@ const sendVisitorOtp = async (req, res) => {
 const verifyVisitorOtp = async (req, res) => {
   const { credentials, otp } = req.body;
 
-  if (!credentials || !otp) {
+  if (!credentials || !otp || typeof credentials !== 'string' || (typeof otp !== 'string' && typeof otp !== 'number')) {
     return res.status(400).json({ success: false, message: "Credentials and OTP are required" });
   }
 
   try {
-    const otpRecord = await VisitorOTP.findOne({ credentials, otp });
+    const otpRecord = await VisitorOTP.findOne({ credentials: credentials.trim(), otp: String(otp).trim() });
 
     if (!otpRecord) {
       return res.status(400).json({ success: false, message: "Invalid or expired OTP" });

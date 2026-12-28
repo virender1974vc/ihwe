@@ -13,8 +13,21 @@ class OtpController {
             const { identifier, type, name, source } = req.body; // identifier: email address or phone number
             const context = source || 'BUYER';
 
-            if (!identifier || !type) {
-                return res.status(400).json({ success: false, message: 'Identifier and type are required' });
+            if (!identifier || !type || typeof identifier !== 'string' || typeof type !== 'string') {
+                return res.status(400).json({ success: false, message: 'Valid identifier and type are required' });
+            }
+            const cleanIdentifier = identifier.trim();
+            if (type !== 'email' && type !== 'phone') {
+                return res.status(400).json({ success: false, message: 'Type must be email or phone' });
+            }
+            if (type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanIdentifier)) {
+                return res.status(400).json({ success: false, message: 'Invalid email address' });
+            }
+            if (type === 'phone') {
+                const digits = cleanIdentifier.replace(/\D/g, '');
+                if (digits.length < 10 || digits.length > 15 || (!cleanIdentifier.startsWith('+') && digits.length === 10 && digits.startsWith('0')) || /^(\d)\1{7,}$/.test(digits)) {
+                    return res.status(400).json({ success: false, message: 'Invalid phone number' });
+                }
             }
 
             // Generate 6-digit OTP
@@ -22,19 +35,25 @@ class OtpController {
 
             // Save to DB (expires in 5 mins per schema)
             await Otp.findOneAndUpdate(
-                { identifier: String(identifier), type: String(type) },
+                { identifier: cleanIdentifier, type },
                 { otp: otpCode, createdAt: new Date() },
                 { upsert: true, returnDocument: 'after' }
             );
 
             // Send via appropriate channel
+            let sent = false;
             if (type === 'email') {
-                await emailService.sendOtpEmail(identifier, otpCode, name || 'User', context);
-            } else if (type === 'phone') {
-                await whatsapp.sendWhatsAppOTP(identifier, otpCode, context, name || 'User');
+                sent = Boolean(await emailService.sendOtpEmail(cleanIdentifier, otpCode, name || 'User', context));
+            } else {
+                const waResult = await whatsapp.sendWhatsAppOTP(cleanIdentifier, otpCode, context, name || 'User');
+                sent = Boolean(waResult && waResult.success);
             }
 
-            res.json({ success: true, message: `OTP sent to ${identifier}` });
+            if (!sent) {
+                return res.status(502).json({ success: false, message: 'Failed to send OTP' });
+            }
+
+            res.json({ success: true, message: `OTP sent to ${cleanIdentifier}` });
         } catch (error) {
             console.error('Error requesting OTP:', error);
             res.status(500).json({ success: false, message: 'Failed to send OTP' });

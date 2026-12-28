@@ -2,10 +2,12 @@
 const fs = require('fs');
 const QRCode = require('qrcode');
 const whatsapp = require('../whatsapp');
+const { getEventBrandingSync } = require('../eventBranding');
 
 async function sendRegistrationConfirmation(registration, pdfPath, rawPassword) {
         const loginUrl = `${(process.env.SITE_URL || 'http://localhost:8080').replace(/\/$/, '')}/exhibitor-login`;
-        let eventName = '${getEventBrandingSync().edition} Edition of International Health & Wellness Expo ${getEventBrandingSync().year} (IHWE Global Edition)';
+        const _branding = getEventBrandingSync();
+        let eventName = `${_branding.edition} Edition of International Health & Wellness Expo ${_branding.year} (IHWE Global Edition)`;
         try {
             if (registration.eventId) {
                 const Event = require('../../models/Event');
@@ -450,7 +452,7 @@ async function sendPaymentReceipt(registration, pdfPath) {
             exhibitor_cin: registration.businessRegistrationNo || registration.panNo || 'N/A',
             exhibitor_email: registration.contact1.email || 'N/A',
             exhibitor_contact: registration.contact1.mobile || 'N/A',
-            receipt_no: `IHWE-RCPT-2026-${(registration.registrationId || '').split('-').pop() || '0000'}`,
+            receipt_no: `IHWE-RCPT-${getEventBrandingSync().year}-${(registration.registrationId || '').split('-').pop() || '0000'}`,
             receipt_date: formattedReceiptDate,
             payment_date: formattedPaymentDate,
             rate_per_sqm: fmt(rateVal),

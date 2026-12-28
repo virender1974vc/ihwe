@@ -1,8 +1,9 @@
+const crypto = require("crypto");
 const axios = require("axios");
 const aisensy = require("./aisensyService");
 
-// OTP generate - 4 digit OTP
-const generateOtp = () => Math.floor(1000 + Math.random() * 9000).toString();
+// OTP generate - cryptographically secure 4 digit OTP
+const generateOtp = () => crypto.randomInt(1000, 10000).toString();
 
 // Send OTP on WhatsApp/SMS
 const sendOtpWhatsapp = async (mobile, otp) => {
@@ -17,12 +18,25 @@ const sendOtpWhatsapp = async (mobile, otp) => {
     console.warn(`[otpService] AiSensy OTP attempt failed, falling back to Opus: ${aisensyResult.error || aisensyResult.reason}`);
   }
 
+  const apiKey = (process.env.OPUS_API_KEY || "").trim();
+  if (!apiKey) {
+    return { success: false, error: "OPUS_API_KEY is not configured" };
+  }
+
   const msg = `Your Health & Wellness Expo login OTP is ${otp}. Valid for 1 minute.`;
+  const url = `https://api.opustechnology.in/wapp/v2/api/send?apikey=${apiKey}&mobile=${encodeURIComponent(mobile)}&msg=${encodeURIComponent(msg)}`;
 
-  const url = `http://api.opustechnology.in/wapp/v2/api/send?apikey=${process.env.OPUS_API_KEY
-    }&mobile=${mobile}&msg=${encodeURIComponent(msg)}`;
-
-  await axios.get(url);
+  const res = await axios.get(url, { timeout: 15000 });
+  const data = res.data || {};
+  const apiStatus = String(data.status || data.Status || data.success || "").toLowerCase();
+  const apiCode = Number(data.statuscode ?? data.statusCode ?? 0);
+  if (
+    (apiStatus && ["false", "failed", "fail", "error", "0"].includes(apiStatus)) ||
+    (Number.isFinite(apiCode) && apiCode >= 400)
+  ) {
+    return { success: false, error: data.msg || data.message || "WhatsApp API rejected" };
+  }
+  return { success: true, data };
 };
 
 module.exports = { generateOtp, sendOtpWhatsapp };
